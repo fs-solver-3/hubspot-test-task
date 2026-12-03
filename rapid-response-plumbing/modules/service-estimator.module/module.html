@@ -1,0 +1,369 @@
+{# =========================================================================
+   Service estimator & dispatch form
+
+   Everything priced here is driven by editable module fields. The estimate is
+   computed twice on purpose:
+
+     1. In HubL, at render time, for every service x urgency combination. That
+        produces the static price table and the initial summary, so the module
+        is useful with JavaScript disabled and is crawlable.
+     2. In module.js, live, as the visitor changes their selection. The JS
+        reads its numbers from data-* attributes written below, so there is no
+        JSON serialisation step and no second source of truth for pricing.
+   ========================================================================= #}
+
+{% set uid = name %}
+{% set currency = module.pricing.currency_symbol|default("$", true) %}
+{% set trip_fee = module.pricing.trip_fee|default(0, true) %}
+{% if module.pricing.show_range %}
+  {% set spread = module.pricing.range_spread|default(0, true) %}
+{% else %}
+  {% set spread = 0 %}
+{% endif %}
+{% set std_multiplier = module.urgency.standard_multiplier|default(1, true) %}
+{% set emg_multiplier = module.urgency.emergency_multiplier|default(1, true) %}
+{% set emg_callout = module.urgency.emergency_callout_fee|default(0, true) %}
+
+{# Reusable icon set. A macro keeps the markup out of the service loop. #}
+{% macro service_icon(key) %}
+  <svg class="rrp-est__icon" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+       stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">
+    {% if key == "droplet" %}
+      <path d="M12 2.7s6 6.3 6 10.5a6 6 0 1 1-12 0C6 9 12 2.7 12 2.7Z" />
+    {% elif key == "flame" %}
+      <path d="M12 2.7c3.4 3.6 5.4 6.3 5.4 9.3a5.4 5.4 0 1 1-10.8 0c0-1.6.7-3 1.9-4.4.5 1.2 1.3 2 2.3 2.3-.5-2.6-.2-5 1.2-7.2Z" />
+    {% elif key == "drain" %}
+      <circle cx="12" cy="12" r="8.4" /><circle cx="12" cy="12" r="3.1" />
+      <path d="M12 3.6v4.9M12 15.5v4.9M3.6 12h4.9M15.5 12h4.9" />
+    {% elif key == "alert" %}
+      <path d="M12 3.4 21 19.6H3L12 3.4Z" /><path d="M12 9.3v4.4M12 16.6h.01" />
+    {% else %}
+      <path d="M14.6 6.1a3.6 3.6 0 0 0 4.7 4.7l-8.5 8.5a2.4 2.4 0 1 1-3.4-3.4l8.5-8.5Z" />
+      <path d="M16.4 3.1 20.9 7.6" />
+    {% endif %}
+  </svg>
+{% endmacro %}
+
+<div
+  class="rrp-est"
+  id="rrp-est-{{ uid }}"
+  data-rrp-estimator
+  data-currency="{{ currency|escape_attr }}"
+  data-trip-fee="{{ trip_fee }}"
+  data-spread="{{ spread }}"
+  data-show-range="{% if module.pricing.show_range %}true{% else %}false{% endif %}"
+>
+  <header class="rrp-est__head">
+    <h2 class="rrp-est__title">{{ module.heading }}</h2>
+    {% if module.subheading %}
+      <div class="rrp-est__lede">{{ module.subheading }}</div>
+    {% endif %}
+  </header>
+
+  <div class="rrp-est__layout">
+    <div class="rrp-est__steps">
+
+      {# ---------------- Step 1: service ---------------- #}
+      <fieldset class="rrp-est__step">
+        <legend class="rrp-est__legend">
+          <span class="rrp-est__stepnum">1</span> What needs fixing?
+        </legend>
+
+        <div class="rrp-est__cards">
+          {% for service in module.services %}
+            {# Per-row base cost: hourly rows multiply out to a comparable figure. #}
+            {% if service.rate_type == "hourly" %}
+              {% set hours = service.typical_hours|default(1, true) %}
+              {% set base = service.base_price * hours %}
+            {% else %}
+              {% set hours = 0 %}
+              {% set base = service.base_price %}
+            {% endif %}
+            {% set std_total = (base + trip_fee) * std_multiplier %}
+
+            <label class="rrp-est__card{% if service.popular %} rrp-est__card--popular{% endif %}"
+                   for="svc-{{ uid }}-{{ loop.index }}">
+              <input
+                class="rrp-est__radio"
+                type="radio"
+                id="svc-{{ uid }}-{{ loop.index }}"
+                name="rrp-service-{{ uid }}"
+                value="{{ service.crm_value|escape_attr }}"
+                data-rrp-service
+                data-base="{{ base }}"
+                data-label="{{ service.name|escape_attr }}"
+                {% if loop.first %}checked{% endif %}
+              >
+              <span class="rrp-est__card-body">
+                <span class="rrp-est__card-top">
+                  {{ service_icon(service.icon) }}
+                  <span class="rrp-est__card-name">{{ service.name }}</span>
+                  {% if service.popular %}
+                    <span class="rrp-est__tag">Most requested</span>
+                  {% endif %}
+                </span>
+
+                {% if service.description %}
+                  <span class="rrp-est__card-desc">{{ service.description }}</span>
+                {% endif %}
+
+                <span class="rrp-est__card-price">
+                  {% if service.rate_type == "hourly" %}
+                    {{ currency }}{{ service.base_price|round|int }}/hr
+                    <span class="rrp-est__card-price-note">
+                      &times; {{ hours }} hr{% if hours != 1 %}s{% endif %} typical
+                      &middot; from {{ currency }}{{ std_total|round|int }}
+                    </span>
+                  {% else %}
+                    {{ currency }}{{ std_total|round|int }}
+                    <span class="rrp-est__card-price-note">flat rate</span>
+                  {% endif %}
+                </span>
+              </span>
+            </label>
+          {% endfor %}
+        </div>
+      </fieldset>
+
+      {# ---------------- Step 2: urgency ---------------- #}
+      <fieldset class="rrp-est__step">
+        <legend class="rrp-est__legend">
+          <span class="rrp-est__stepnum">2</span> How urgent is it?
+        </legend>
+
+        <div class="rrp-est__urgency">
+          <label class="rrp-est__tier" for="urg-{{ uid }}-standard">
+            <input
+              class="rrp-est__radio"
+              type="radio"
+              id="urg-{{ uid }}-standard"
+              name="rrp-urgency-{{ uid }}"
+              value="{{ module.urgency.standard_value|escape_attr }}"
+              data-rrp-urgency
+              data-multiplier="{{ std_multiplier }}"
+              data-callout="0"
+              data-label="{{ module.urgency.standard_label|escape_attr }}"
+              checked
+            >
+            <span class="rrp-est__tier-body">
+              <span class="rrp-est__tier-name">{{ module.urgency.standard_label }}</span>
+              <span class="rrp-est__tier-note">{{ module.urgency.standard_note }}</span>
+              <span class="rrp-est__tier-price">
+                {% if std_multiplier == 1 %}
+                  Standard rates
+                {% else %}
+                  {{ std_multiplier }}&times; standard rates
+                {% endif %}
+              </span>
+            </span>
+          </label>
+
+          <label class="rrp-est__tier rrp-est__tier--emergency" for="urg-{{ uid }}-emergency">
+            <input
+              class="rrp-est__radio"
+              type="radio"
+              id="urg-{{ uid }}-emergency"
+              name="rrp-urgency-{{ uid }}"
+              value="{{ module.urgency.emergency_value|escape_attr }}"
+              data-rrp-urgency
+              data-multiplier="{{ emg_multiplier }}"
+              data-callout="{{ emg_callout }}"
+              data-label="{{ module.urgency.emergency_label|escape_attr }}"
+            >
+            <span class="rrp-est__tier-body">
+              <span class="rrp-est__tier-name">{{ module.urgency.emergency_label }}</span>
+              <span class="rrp-est__tier-note">{{ module.urgency.emergency_note }}</span>
+              <span class="rrp-est__tier-price">
+                {{ emg_multiplier }}&times; rates
+                {% if emg_callout > 0 %}
+                  &middot; +{{ currency }}{{ emg_callout|round|int }} call-out
+                {% endif %}
+              </span>
+            </span>
+          </label>
+        </div>
+      </fieldset>
+
+      {# ---------------- Step 3: add-ons ---------------- #}
+      {% if module.addons %}
+        <fieldset class="rrp-est__step">
+          <legend class="rrp-est__legend">
+            <span class="rrp-est__stepnum">3</span> Anything else while we&rsquo;re there?
+          </legend>
+
+          <div class="rrp-est__addons">
+            {% for addon in module.addons %}
+              {% if addon.label %}
+                <label class="rrp-est__addon" for="add-{{ uid }}-{{ loop.index }}">
+                  <input
+                    type="checkbox"
+                    id="add-{{ uid }}-{{ loop.index }}"
+                    data-rrp-addon
+                    data-price="{{ addon.price|default(0, true) }}"
+                    data-label="{{ addon.label|escape_attr }}"
+                    {% if addon.preselected %}checked{% endif %}
+                  >
+                  <span class="rrp-est__addon-label">{{ addon.label }}</span>
+                  <span class="rrp-est__addon-price">
+                    +{{ currency }}{{ addon.price|default(0, true)|round|int }}
+                  </span>
+                </label>
+              {% endif %}
+            {% endfor %}
+          </div>
+        </fieldset>
+      {% endif %}
+    </div>
+
+    {# ---------------- Live summary ---------------- #}
+    {% set first = module.services[0] %}
+    {% if first.rate_type == "hourly" %}
+      {% set first_base = first.base_price * (first.typical_hours|default(1, true)) %}
+    {% else %}
+      {% set first_base = first.base_price %}
+    {% endif %}
+    {% set first_addons = 0 %}
+    {% for addon in module.addons %}
+      {% if addon.preselected %}
+        {% set first_addons = first_addons + (addon.price|default(0, true)) %}
+      {% endif %}
+    {% endfor %}
+    {% set initial = (first_base + first_addons + trip_fee) * std_multiplier %}
+    {% set initial_lo = initial * (1 - spread / 100) %}
+    {% set initial_hi = initial * (1 + spread / 100) %}
+
+    <aside class="rrp-est__summary" aria-live="polite">
+      <p class="rrp-est__summary-label">Your instant estimate</p>
+
+      <p class="rrp-est__amount" data-rrp-amount>
+        {% if module.pricing.show_range and spread > 0 %}
+          {{ currency }}{{ initial_lo|round|int }}&ndash;{{ currency }}{{ initial_hi|round|int }}
+        {% else %}
+          {{ currency }}{{ initial|round|int }}
+        {% endif %}
+      </p>
+
+      <ul class="rrp-est__lines" data-rrp-lines>
+        <li class="rrp-est__line">
+          <span>{{ first.name }}</span>
+          <span>{{ currency }}{{ first_base|round|int }}</span>
+        </li>
+        {% for addon in module.addons %}
+          {% if addon.preselected %}
+            <li class="rrp-est__line">
+              <span>{{ addon.label }}</span>
+              <span>+{{ currency }}{{ addon.price|default(0, true)|round|int }}</span>
+            </li>
+          {% endif %}
+        {% endfor %}
+        {% if trip_fee > 0 %}
+          <li class="rrp-est__line">
+            <span>Trip fee</span>
+            <span>+{{ currency }}{{ trip_fee|round|int }}</span>
+          </li>
+        {% endif %}
+      </ul>
+
+      <p class="rrp-est__badge" data-rrp-tier-badge>{{ module.urgency.standard_label }}</p>
+
+      {% if module.pricing.disclaimer %}
+        <p class="rrp-est__disclaimer">{{ module.pricing.disclaimer }}</p>
+      {% endif %}
+
+      <a class="rrp-btn rrp-btn--primary rrp-est__jump" href="#rrp-form-{{ uid }}">
+        Continue to dispatch
+      </a>
+    </aside>
+  </div>
+
+  {# ---------------- HubL-rendered price matrix ----------------
+     Pure loops and conditionals, no JavaScript. Doubles as the no-JS
+     fallback and as a transparent published price list. #}
+  <details class="rrp-est__matrix">
+    <summary class="rrp-est__matrix-toggle">See the full price list</summary>
+    <div class="rrp-est__matrix-scroll">
+      <table class="rrp-est__table">
+        <caption class="rrp-visually-hidden">
+          Estimated price per service at standard and emergency rates
+        </caption>
+        <thead>
+          <tr>
+            <th scope="col">Service</th>
+            <th scope="col">Rate</th>
+            <th scope="col">{{ module.urgency.standard_label }}</th>
+            <th scope="col">{{ module.urgency.emergency_label }}</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for service in module.services %}
+            {% if service.rate_type == "hourly" %}
+              {% set hours = service.typical_hours|default(1, true) %}
+              {% set base = service.base_price * hours %}
+            {% else %}
+              {% set hours = 0 %}
+              {% set base = service.base_price %}
+            {% endif %}
+            {% set std_total = (base + trip_fee) * std_multiplier %}
+            {% set emg_total = (base + trip_fee) * emg_multiplier + emg_callout %}
+
+            <tr>
+              <th scope="row">
+                {{ service.name }}
+                {% if service.popular %}<span class="rrp-est__tag">Most requested</span>{% endif %}
+              </th>
+              <td>
+                {% if service.rate_type == "hourly" %}
+                  {{ currency }}{{ service.base_price|round|int }}/hr &times; {{ hours }} hr{% if hours != 1 %}s{% endif %}
+                {% else %}
+                  Flat
+                {% endif %}
+              </td>
+              <td>
+                {% if module.pricing.show_range and spread > 0 %}
+                  {{ currency }}{{ (std_total * (1 - spread / 100))|round|int }}&ndash;{{ currency }}{{ (std_total * (1 + spread / 100))|round|int }}
+                {% else %}
+                  {{ currency }}{{ std_total|round|int }}
+                {% endif %}
+              </td>
+              <td class="rrp-est__cell--emergency">
+                {% if module.pricing.show_range and spread > 0 %}
+                  {{ currency }}{{ (emg_total * (1 - spread / 100))|round|int }}&ndash;{{ currency }}{{ (emg_total * (1 + spread / 100))|round|int }}
+                {% else %}
+                  {{ currency }}{{ emg_total|round|int }}
+                {% endif %}
+              </td>
+            </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </details>
+
+  {# ---------------- Dispatch form ----------------
+     module.js copies the live estimate into the three custom CRM fields
+     before submission; the workflow then branches on urgency_level. #}
+  <div class="rrp-est__form" id="rrp-form-{{ uid }}" data-rrp-form>
+    <h3 class="rrp-est__form-title">{{ module.form_heading }}</h3>
+
+    {% if module.form.form_id %}
+      {% form
+        form_to_use="{{ module.form.form_id }}",
+        no_title=True,
+        response_response_type="{{ module.form.response_type }}",
+        response_message="{{ module.form.message }}",
+        response_redirect_id="{{ module.form.redirect_id }}",
+        response_redirect_url="{{ module.form.redirect_url }}",
+        notifications_are_overridden="{{ module.form.notifications_are_overridden }}",
+        notifications_override_guid_email_addresses="{{ module.form.notifications_override_email_addresses|join(', ') }}",
+        form_follow_ups_follow_up_type="{{ module.form.follow_up_type }}",
+        simple_email_for_live_id="{{ module.form.simple_email_for_live_id }}"
+      %}
+    {% else %}
+      <p class="rrp-est__form-empty">
+        Pick the dispatch form in this module&rsquo;s settings. It needs hidden fields
+        named <code>plumbing_service_type</code>, <code>urgency_level</code> and
+        <code>estimated_quote_amount</code>.
+      </p>
+    {% endif %}
+  </div>
+</div>

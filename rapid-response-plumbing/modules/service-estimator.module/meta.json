@@ -1,0 +1,8 @@
+{
+  "global": false,
+  "label": "Service estimator & dispatch form",
+  "description": "Instant quote estimator. Service options and pricing are editable fields; the quote table is rendered with HubL loops and conditionals, and the attached form writes to the custom CRM properties that drive the Emergency vs Standard routing workflow.",
+  "is_available_for_new_content": true,
+  "host_template_types": ["PAGE"],
+  "categories": ["forms_and_buttons", "functionality"]
+}

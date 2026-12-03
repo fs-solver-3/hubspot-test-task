@@ -1,0 +1,105 @@
+{
+  "_comment": "CRM schema for the Service Estimator. Consumed by scripts/setup-portal.mjs, which POSTs each entry to the CRM v3 properties API. The option values under plumbing_service_type MUST match the `crm_value` fields in the estimator module, and the urgency values MUST match urgency.standard_value / urgency.emergency_value.",
+
+  "groups": [
+    {
+      "objectType": "contacts",
+      "name": "plumbing_dispatch",
+      "label": "Plumbing dispatch",
+      "displayOrder": -1
+    },
+    {
+      "objectType": "deals",
+      "name": "plumbing_dispatch",
+      "label": "Plumbing dispatch",
+      "displayOrder": -1
+    }
+  ],
+
+  "properties": [
+    {
+      "objectType": "contacts",
+      "name": "plumbing_service_type",
+      "label": "Plumbing service type",
+      "description": "Service the visitor selected in the estimator.",
+      "groupName": "plumbing_dispatch",
+      "type": "enumeration",
+      "fieldType": "select",
+      "formField": true,
+      "options": [
+        { "label": "Leak detection & repair", "value": "leak_repair", "displayOrder": 0 },
+        { "label": "Blocked drain clearing", "value": "drain_clearing", "displayOrder": 1 },
+        { "label": "Water heater service", "value": "water_heater", "displayOrder": 2 },
+        { "label": "Burst pipe / no water", "value": "burst_pipe", "displayOrder": 3 },
+        { "label": "Other / not sure", "value": "other", "displayOrder": 4 }
+      ]
+    },
+    {
+      "objectType": "contacts",
+      "name": "urgency_level",
+      "label": "Urgency level",
+      "description": "Emergency or standard. This is the property the routing workflow branches on.",
+      "groupName": "plumbing_dispatch",
+      "type": "enumeration",
+      "fieldType": "radio",
+      "formField": true,
+      "options": [
+        { "label": "Emergency dispatch", "value": "emergency", "displayOrder": 0 },
+        { "label": "Standard booking", "value": "standard", "displayOrder": 1 }
+      ]
+    },
+    {
+      "objectType": "contacts",
+      "name": "estimated_quote_amount",
+      "label": "Estimated quote amount",
+      "description": "Point estimate produced by the estimator at submission time. Copied to the Deal amount by the routing workflow.",
+      "groupName": "plumbing_dispatch",
+      "type": "number",
+      "fieldType": "number",
+      "formField": true,
+      "hasUniqueValue": false
+    },
+
+    {
+      "objectType": "deals",
+      "name": "plumbing_service_type",
+      "label": "Plumbing service type",
+      "description": "Copied from the contact by the routing workflow.",
+      "groupName": "plumbing_dispatch",
+      "type": "enumeration",
+      "fieldType": "select",
+      "formField": false,
+      "options": [
+        { "label": "Leak detection & repair", "value": "leak_repair", "displayOrder": 0 },
+        { "label": "Blocked drain clearing", "value": "drain_clearing", "displayOrder": 1 },
+        { "label": "Water heater service", "value": "water_heater", "displayOrder": 2 },
+        { "label": "Burst pipe / no water", "value": "burst_pipe", "displayOrder": 3 },
+        { "label": "Other / not sure", "value": "other", "displayOrder": 4 }
+      ]
+    },
+    {
+      "objectType": "deals",
+      "name": "urgency_level",
+      "label": "Urgency level",
+      "description": "Copied from the contact by the routing workflow; drives SLA reporting.",
+      "groupName": "plumbing_dispatch",
+      "type": "enumeration",
+      "fieldType": "select",
+      "formField": false,
+      "options": [
+        { "label": "Emergency dispatch", "value": "emergency", "displayOrder": 0 },
+        { "label": "Standard booking", "value": "standard", "displayOrder": 1 }
+      ]
+    },
+    {
+      "objectType": "deals",
+      "name": "estimated_quote_amount",
+      "label": "Estimated quote amount",
+      "description": "Estimator figure kept alongside the negotiated deal amount so drift is visible.",
+      "groupName": "plumbing_dispatch",
+      "type": "number",
+      "fieldType": "number",
+      "formField": false
+    }
+  ]
+}

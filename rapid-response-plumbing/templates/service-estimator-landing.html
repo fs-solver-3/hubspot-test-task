@@ -1,0 +1,105 @@
+<!--
+  templateType: page
+  isAvailableForNewContent: true
+  label: Service Estimator & Dispatch (coded)
+-->
+
+{% extends "./layouts/base.html" %}
+
+{% block body %}
+
+  {# =====================================================================
+     1. HERO — coded section. Editable through inline HubL module tags, so
+        the marketer can change copy without being able to break layout.
+     ===================================================================== #}
+  <section class="rrp-hero">
+    <div class="rrp-shell rrp-hero__grid">
+      <div class="rrp-hero__copy">
+        <p class="rrp-hero__eyebrow">
+          {% text "hero_eyebrow" label="Eyebrow", value="24/7 emergency plumbing", no_wrapper=True %}
+        </p>
+        <h1 class="rrp-hero__title">
+          {% text "hero_title" label="Hero headline", value="Know the price before we knock.", no_wrapper=True %}
+        </h1>
+        <div class="rrp-hero__lede">
+          {% richtext "hero_lede" label="Hero paragraph", html="<p>Pick your job, tell us how urgent it is, and get an instant estimate. Emergency requests are routed to an on-call crew in under 15 minutes.</p>" %}
+        </div>
+
+        <div class="rrp-hero__actions">
+          <a class="rrp-btn rrp-btn--primary" href="#estimator">
+            {% text "hero_cta" label="Primary button text", value="Get my instant estimate", no_wrapper=True %}
+          </a>
+          <a class="rrp-btn rrp-btn--ghost" href="tel:{{ theme.dispatch.phone|regex_replace('[^0-9+]', '') }}">
+            Call {{ theme.dispatch.phone }}
+          </a>
+        </div>
+      </div>
+
+      {# Trust strip: the inline module exports its value to the template
+         context so HubL can loop over it instead of hard-coding the list. #}
+      {% text "hero_badges" label="Trust badges (pipe separated)",
+         value="Flat-rate pricing|Same-day slots|Licensed & insured|No call-out fee",
+         export_to_template_context=True %}
+      {% set badges = widget_data.hero_badges.value|split("|") %}
+      {% if badges %}
+        <ul class="rrp-hero__badges">
+          {% for badge in badges %}
+            {% if badge|trim %}
+              <li class="rrp-hero__badge">{{ badge|trim }}</li>
+            {% endif %}
+          {% endfor %}
+        </ul>
+      {% endif %}
+    </div>
+  </section>
+
+  {# =====================================================================
+     2. ESTIMATOR — custom module (module.html / .css / .js / fields.json).
+        Carries the pricing table, the HubL-rendered quote logic and the
+        HubSpot form wired to the custom CRM properties.
+     ===================================================================== #}
+  <section id="estimator" class="rrp-section rrp-section--estimator">
+    <div class="rrp-shell">
+      {% module "service_estimator"
+        path="../modules/service-estimator",
+        label="Service estimator & dispatch form"
+      %}
+    </div>
+  </section>
+
+  {# =====================================================================
+     3. SERVICE AREAS — HubDB-backed custom module.
+     ===================================================================== #}
+  <section id="service-areas" class="rrp-section rrp-section--areas">
+    <div class="rrp-shell">
+      {% module "service_areas"
+        path="../modules/service-areas",
+        label="Service areas (HubDB)"
+      %}
+    </div>
+  </section>
+
+  {# =====================================================================
+     4. Flexible area — lets marketing add testimonials, FAQ, etc. without
+        a developer, while sections 1–3 stay coded and stable.
+     ===================================================================== #}
+  <section class="rrp-section rrp-section--flex">
+    <div class="rrp-shell">
+      {% dnd_area "extras" label="Additional content" %}
+        {% dnd_section %}
+          {% dnd_column %}
+            {% dnd_row %}
+              {% dnd_module path="@hubspot/rich_text" %}
+                {% module_attribute "html" %}
+                  <h2>Why crews arrive with the right parts</h2>
+                  <p>Every estimate includes the job code and parts list, so the van is loaded before it leaves the depot.</p>
+                {% end_module_attribute %}
+              {% end_dnd_module %}
+            {% end_dnd_row %}
+          {% end_dnd_column %}
+        {% end_dnd_section %}
+      {% end_dnd_area %}
+    </div>
+  </section>
+
+{% endblock body %}

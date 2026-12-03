@@ -1,0 +1,10 @@
+# HubSpot CLI auth — contains a personal access key
+hubspot.config.yml
+hubspot.config.yaml
+
+node_modules/
+.env
+.env.*
+*.log
+.DS_Store
+Thumbs.db

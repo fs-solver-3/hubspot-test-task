@@ -1,0 +1,25 @@
+<header class="rrp-nav">
+  <div class="rrp-shell rrp-nav__inner">
+    <a class="rrp-nav__brand" href="{{ site_settings.domain|default('/', true) }}">
+      <span class="rrp-nav__mark" aria-hidden="true">{{ module.brand_mark }}</span>
+      <span>{{ module.brand_name }}</span>
+    </a>
+
+    {% if module.links %}
+      <nav class="rrp-nav__links" aria-label="Primary">
+        {% for link in module.links %}
+          {% if link.label and link.url.href %}
+            <a class="rrp-nav__link" href="{{ link.url.href }}">{{ link.label }}</a>
+          {% endif %}
+        {% endfor %}
+      </nav>
+    {% endif %}
+
+    {% if module.show_phone %}
+      <a class="rrp-nav__phone" href="tel:{{ theme.dispatch.phone|regex_replace('[^0-9+]', '') }}">
+        <span aria-hidden="true">&#9742;</span>
+        <span>{{ theme.dispatch.phone }}</span>
+      </a>
+    {% endif %}
+  </div>
+</header>

@@ -1,0 +1,195 @@
+{# =========================================================================
+   Service areas (HubDB)
+
+   Reads the service_areas table through hubdb_table_rows(). The query is
+   assembled in HubL so filtering happens server-side rather than by pulling
+   every row and hiding things with CSS.
+
+   Expected columns:
+     city                   TEXT
+     state                  TEXT
+     zip_code               TEXT
+     region                 SELECT
+     response_time_minutes  NUMBER
+     emergency_available    BOOLEAN
+     surcharge              NUMBER
+     notes                  RICHTEXT
+   ========================================================================= #}
+
+{% set uid = name %}
+
+{% if module.table %}
+  {% set query = "orderBy=city&limit=" ~ (module.max_rows|default(60, true)) %}
+  {% if module.only_emergency %}
+    {% set query = query ~ "&emergency_available=true" %}
+  {% endif %}
+  {% set rows = hubdb_table_rows(module.table, query) %}
+{% else %}
+  {% set rows = [] %}
+{% endif %}
+
+<div class="rrp-areas" id="rrp-areas-{{ uid }}" data-rrp-areas>
+  <header class="rrp-areas__head">
+    <h2 class="rrp-areas__title">{{ module.heading }}</h2>
+    {% if module.intro %}
+      <div class="rrp-areas__intro">{{ module.intro }}</div>
+    {% endif %}
+  </header>
+
+  {% if not module.table %}
+    <p class="rrp-areas__notice">
+      Select a HubDB table in this module&rsquo;s settings to render service areas.
+    </p>
+
+  {% elif not rows %}
+    <p class="rrp-areas__notice">{{ module.empty_text }}</p>
+
+  {% else %}
+    {# ---- Summary stats, derived in HubL from the fetched rows ---- #}
+    {% set emergency_count = 0 %}
+    {% set total_response = 0 %}
+    {% for row in rows %}
+      {% if row.emergency_available %}
+        {% set emergency_count = emergency_count + 1 %}
+      {% endif %}
+      {% set total_response = total_response + (row.response_time_minutes|default(0, true)) %}
+    {% endfor %}
+
+    <ul class="rrp-areas__stats">
+      <li class="rrp-areas__stat">
+        <span class="rrp-areas__stat-value">{{ rows|length }}</span>
+        <span class="rrp-areas__stat-label">ZIP codes covered</span>
+      </li>
+      <li class="rrp-areas__stat">
+        <span class="rrp-areas__stat-value">{{ emergency_count }}</span>
+        <span class="rrp-areas__stat-label">With 24/7 cover</span>
+      </li>
+      <li class="rrp-areas__stat">
+        <span class="rrp-areas__stat-value">
+          {% if rows|length > 0 %}
+            {{ (total_response / (rows|length))|round|int }} min
+          {% else %}
+            &mdash;
+          {% endif %}
+        </span>
+        <span class="rrp-areas__stat-label">Average response</span>
+      </li>
+    </ul>
+
+    {% if module.show_search %}
+      <div class="rrp-areas__filter">
+        <label class="rrp-areas__filter-label" for="areas-q-{{ uid }}">
+          Check your ZIP or city
+        </label>
+        <input
+          class="rrp-areas__filter-input"
+          type="search"
+          id="areas-q-{{ uid }}"
+          data-rrp-areas-search
+          placeholder="e.g. 60614 or Lakeview"
+          autocomplete="postal-code"
+        >
+        <p class="rrp-areas__filter-status" data-rrp-areas-status role="status"></p>
+      </div>
+    {% endif %}
+
+    {# ---- Build the distinct region list in HubL so the grouped view does
+           not need a second HubDB query per region. ---- #}
+    {% if module.group_by_region %}
+      {% set regions = [] %}
+      {% for row in rows %}
+        {# Tolerate region being modelled as either a SELECT (.label) or TEXT. #}
+        {% if row.region.label %}
+          {% set region_label = row.region.label %}
+        {% elif row.region %}
+          {% set region_label = row.region %}
+        {% else %}
+          {% set region_label = "Other areas" %}
+        {% endif %}
+        {% if region_label not in regions %}
+          {% set regions = regions + [region_label] %}
+        {% endif %}
+      {% endfor %}
+    {% else %}
+      {% set regions = ["All areas"] %}
+    {% endif %}
+
+    <div class="rrp-areas__groups">
+      {% for region in regions %}
+        <section class="rrp-areas__group" data-rrp-areas-group>
+          {% if module.group_by_region %}
+            <h3 class="rrp-areas__group-title">{{ region }}</h3>
+          {% endif %}
+
+          <ul class="rrp-areas__grid">
+            {% for row in rows %}
+              {% if row.region.label %}
+                {% set region_label = row.region.label %}
+              {% elif row.region %}
+                {% set region_label = row.region %}
+              {% else %}
+                {% set region_label = "Other areas" %}
+              {% endif %}
+
+              {% if not module.group_by_region or region_label == region %}
+                <li
+                  class="rrp-areas__card{% if row.emergency_available %} rrp-areas__card--emergency{% endif %}"
+                  data-rrp-area
+                  data-haystack="{{ row.city|lower|escape_attr }} {{ row.zip_code|escape_attr }} {{ region_label|lower|escape_attr }}"
+                >
+                  <div class="rrp-areas__card-head">
+                    <p class="rrp-areas__city">{{ row.city }}{% if row.state %}, {{ row.state }}{% endif %}</p>
+                    <p class="rrp-areas__zip">{{ row.zip_code }}</p>
+                  </div>
+
+                  <dl class="rrp-areas__meta">
+                    {% if row.response_time_minutes %}
+                      <div class="rrp-areas__meta-row">
+                        <dt>Response</dt>
+                        <dd>
+                          {% if row.response_time_minutes <= 60 %}
+                            {{ row.response_time_minutes|round|int }} min
+                          {% else %}
+                            {{ (row.response_time_minutes / 60)|round(1) }} hrs
+                          {% endif %}
+                        </dd>
+                      </div>
+                    {% endif %}
+
+                    <div class="rrp-areas__meta-row">
+                      <dt>After hours</dt>
+                      <dd>
+                        {% if row.emergency_available %}
+                          <span class="rrp-areas__pill rrp-areas__pill--on">24/7 crew</span>
+                        {% else %}
+                          <span class="rrp-areas__pill">Next day</span>
+                        {% endif %}
+                      </dd>
+                    </div>
+
+                    {% if row.surcharge and row.surcharge > 0 %}
+                      <div class="rrp-areas__meta-row">
+                        <dt>Travel</dt>
+                        <dd>+${{ row.surcharge|round|int }}</dd>
+                      </div>
+                    {% endif %}
+                  </dl>
+
+                  {% if row.notes %}
+                    <div class="rrp-areas__notes">{{ row.notes }}</div>
+                  {% endif %}
+                </li>
+              {% endif %}
+            {% endfor %}
+          </ul>
+        </section>
+      {% endfor %}
+    </div>
+
+    <p class="rrp-areas__empty" data-rrp-areas-empty hidden>
+      That ZIP is outside our current coverage. Call
+      <a href="tel:{{ theme.dispatch.phone|regex_replace('[^0-9+]', '') }}">{{ theme.dispatch.phone }}</a>
+      &mdash; we sometimes have a crew nearby.
+    </p>
+  {% endif %}
+</div>

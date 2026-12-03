@@ -1,0 +1,18 @@
+{
+  "name": "rapid-response-plumbing-estimator",
+  "version": "1.0.0",
+  "private": true,
+  "description": "HubSpot CMS theme: service estimator & dispatch landing page, HubL module, HubDB service areas, CRM-connected form.",
+  "type": "module",
+  "engines": { "node": ">=18" },
+  "scripts": {
+    "watch": "hs watch rapid-response-plumbing rapid-response-plumbing",
+    "upload": "hs upload rapid-response-plumbing rapid-response-plumbing",
+    "hubdb:create": "hs hubdb create hubdb/service_areas.hubdb.json",
+    "setup:crm": "node scripts/setup-portal.mjs",
+    "setup:crm:dry": "node scripts/setup-portal.mjs --dry-run"
+  },
+  "devDependencies": {
+    "@hubspot/cli": "^6.3.0"
+  }
+}

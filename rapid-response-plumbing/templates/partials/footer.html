@@ -1,0 +1,12 @@
+<footer class="rrp-footer">
+  <div class="rrp-shell rrp-footer__inner">
+    <div>
+      <p class="rrp-footer__brand">{{ site_settings.company_name|default("Rapid Response Plumbing", true) }}</p>
+      <p class="rrp-footer__note">{{ theme.dispatch.hours }}</p>
+    </div>
+    <div class="rrp-footer__contact">
+      <a class="rrp-footer__phone" href="tel:{{ theme.dispatch.phone|regex_replace('[^0-9+]', '') }}">{{ theme.dispatch.phone }}</a>
+      <p class="rrp-footer__note">Licensed &amp; insured · Lic #PL-44821</p>
+    </div>
+  </div>
+</footer>

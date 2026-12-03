@@ -1,0 +1,12 @@
+# Keep repo tooling and portal-side definitions out of the Design Manager
+node_modules
+doc
+crm
+hubdb
+scripts
+package.json
+package-lock.json
+README.md
+.gitignore
+.hsignore
+.git

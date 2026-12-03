@@ -1,0 +1,454 @@
+/* Service estimator & dispatch form.
+   Scoped to .rrp-est so the module can be dropped into any template without
+   leaking styles. Tokens come from the theme layout's :root block. */
+
+.rrp-est {
+  --est-accent: var(--rrp-accent, #0e7c7b);
+  --est-emergency: var(--rrp-emergency, #d7263d);
+  --est-card-bg: #fff;
+  container-type: inline-size;
+}
+
+.rrp-est__head { max-width: 62ch; margin-bottom: clamp(24px, 4vw, 40px); }
+
+.rrp-est__title {
+  margin: 0 0 10px;
+  font-size: clamp(1.75rem, 4.6vw, 2.5rem);
+  color: var(--rrp-navy, #0b2545);
+}
+
+.rrp-est__lede { color: var(--rrp-ink-muted, #5a6472); }
+
+.rrp-est__layout { display: grid; gap: clamp(20px, 3vw, 32px); align-items: start; }
+
+@media (min-width: 992px) {
+  .rrp-est__layout { grid-template-columns: minmax(0, 1fr) 330px; }
+  .rrp-est__summary { position: sticky; top: 24px; }
+}
+
+/* ---------- Steps ---------- */
+
+.rrp-est__steps { display: grid; gap: clamp(20px, 3vw, 28px); min-width: 0; }
+
+.rrp-est__step { margin: 0; padding: 0; border: 0; }
+
+.rrp-est__legend {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 14px;
+  padding: 0;
+  font-family: var(--rrp-font-heading);
+  font-size: 1.1rem;
+  font-weight: 700;
+  color: var(--rrp-navy, #0b2545);
+}
+
+.rrp-est__stepnum {
+  display: grid;
+  place-items: center;
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  background: var(--rrp-navy, #0b2545);
+  color: #fff;
+  font-size: 0.85rem;
+}
+
+/* ---------- Service cards ---------- */
+
+.rrp-est__cards {
+  display: grid;
+  gap: 12px;
+  grid-template-columns: 1fr;
+}
+
+@container (min-width: 560px) {
+  .rrp-est__cards { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+
+/* The native control stays in the accessibility tree but is visually replaced
+   by the card; :has() drives the selected state so no JS class toggling is
+   needed for styling. */
+.rrp-est__radio {
+  position: absolute;
+  width: 1px; height: 1px;
+  opacity: 0;
+  pointer-events: none;
+}
+
+.rrp-est__card,
+.rrp-est__tier {
+  position: relative;
+  display: block;
+  padding: 16px;
+  border: 2px solid var(--rrp-hairline, #e1e6ee);
+  border-radius: var(--rrp-radius, 14px);
+  background: var(--est-card-bg);
+  cursor: pointer;
+  transition: border-color 0.15s ease, box-shadow 0.15s ease, transform 0.15s ease;
+}
+
+.rrp-est__card:hover,
+.rrp-est__tier:hover { border-color: color-mix(in srgb, var(--est-accent) 50%, #fff); }
+
+/* Nudges the most-requested option forward without making it look selected. */
+.rrp-est__card--popular {
+  border-color: color-mix(in srgb, var(--est-accent) 32%, #fff);
+  background:
+    linear-gradient(180deg, color-mix(in srgb, var(--est-accent) 5%, #fff) 0%, #fff 60%);
+}
+
+.rrp-est__card:has(.rrp-est__radio:checked) {
+  border-color: var(--est-accent);
+  box-shadow: 0 0 0 1px var(--est-accent), 0 14px 30px -22px rgba(11, 37, 69, 0.8);
+}
+
+.rrp-est__card:has(.rrp-est__radio:focus-visible),
+.rrp-est__tier:has(.rrp-est__radio:focus-visible) {
+  outline: 3px solid var(--est-accent);
+  outline-offset: 2px;
+}
+
+.rrp-est__card-body { display: grid; gap: 8px; }
+
+.rrp-est__card-top { display: flex; align-items: center; gap: 9px; flex-wrap: wrap; }
+
+.rrp-est__icon { width: 22px; height: 22px; flex: none; color: var(--est-accent); }
+
+.rrp-est__card-name {
+  font-family: var(--rrp-font-heading);
+  font-weight: 650;
+  font-size: 1.02rem;
+  color: var(--rrp-navy, #0b2545);
+}
+
+.rrp-est__tag {
+  padding: 3px 8px;
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--est-accent) 14%, #fff);
+  color: color-mix(in srgb, var(--est-accent) 80%, #000);
+  font-size: 0.68rem;
+  font-weight: 700;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+
+.rrp-est__card-desc {
+  font-size: 0.9rem;
+  line-height: 1.45;
+  color: var(--rrp-ink-muted, #5a6472);
+}
+
+.rrp-est__card-price {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 6px;
+  font-family: var(--rrp-font-heading);
+  font-weight: 700;
+  font-size: 1.05rem;
+  color: var(--rrp-ink, #16202e);
+}
+
+.rrp-est__card-price-note {
+  font-family: var(--rrp-font-body);
+  font-weight: 400;
+  font-size: 0.8rem;
+  color: var(--rrp-ink-muted, #5a6472);
+}
+
+/* ---------- Urgency tiers ---------- */
+
+.rrp-est__urgency { display: grid; gap: 12px; }
+
+@container (min-width: 560px) {
+  .rrp-est__urgency { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+
+.rrp-est__tier-body { display: grid; gap: 5px; }
+
+.rrp-est__tier-name {
+  font-family: var(--rrp-font-heading);
+  font-weight: 700;
+  color: var(--rrp-navy, #0b2545);
+}
+
+.rrp-est__tier-note {
+  font-size: 0.87rem;
+  color: var(--rrp-ink-muted, #5a6472);
+}
+
+.rrp-est__tier-price {
+  margin-top: 3px;
+  font-size: 0.8rem;
+  font-weight: 650;
+  letter-spacing: 0.03em;
+  text-transform: uppercase;
+  color: var(--est-accent);
+}
+
+.rrp-est__tier:has(.rrp-est__radio:checked) {
+  border-color: var(--est-accent);
+  box-shadow: 0 0 0 1px var(--est-accent);
+}
+
+.rrp-est__tier--emergency .rrp-est__tier-price { color: var(--est-emergency); }
+
+.rrp-est__tier--emergency:hover { border-color: color-mix(in srgb, var(--est-emergency) 50%, #fff); }
+
+.rrp-est__tier--emergency:has(.rrp-est__radio:checked) {
+  border-color: var(--est-emergency);
+  box-shadow: 0 0 0 1px var(--est-emergency);
+  background: color-mix(in srgb, var(--est-emergency) 5%, #fff);
+}
+
+/* ---------- Add-ons ---------- */
+
+.rrp-est__addons {
+  display: grid;
+  gap: 8px;
+  padding: 6px;
+  border: 1px solid var(--rrp-hairline, #e1e6ee);
+  border-radius: var(--rrp-radius, 14px);
+  background: #fff;
+}
+
+.rrp-est__addon {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 11px 12px;
+  border-radius: calc(var(--rrp-radius, 14px) * 0.6);
+  cursor: pointer;
+}
+
+.rrp-est__addon:hover { background: var(--rrp-surface, #f6f8fb); }
+
+.rrp-est__addon input {
+  width: 20px;
+  height: 20px;
+  flex: none;
+  accent-color: var(--est-accent);
+}
+
+.rrp-est__addon-label { flex: 1 1 auto; font-size: 0.95rem; }
+
+.rrp-est__addon-price {
+  font-family: var(--rrp-font-heading);
+  font-weight: 650;
+  font-size: 0.95rem;
+  color: var(--rrp-ink-muted, #5a6472);
+}
+
+/* ---------- Summary ---------- */
+
+.rrp-est__summary {
+  padding: 22px;
+  border-radius: var(--rrp-radius, 14px);
+  background: var(--rrp-navy, #0b2545);
+  color: #fff;
+  box-shadow: 0 24px 50px -30px rgba(11, 37, 69, 0.9);
+}
+
+.rrp-est__summary-label {
+  margin: 0 0 6px;
+  font-size: 0.74rem;
+  font-weight: 700;
+  letter-spacing: 0.13em;
+  text-transform: uppercase;
+  color: rgba(255, 255, 255, 0.62);
+}
+
+.rrp-est__amount {
+  margin: 0 0 16px;
+  font-family: var(--rrp-font-heading);
+  font-size: clamp(1.9rem, 5.5vw, 2.4rem);
+  font-weight: 700;
+  line-height: 1.05;
+  letter-spacing: -0.02em;
+}
+
+.rrp-est__lines {
+  display: grid;
+  gap: 7px;
+  padding-top: 14px;
+  border-top: 1px solid rgba(255, 255, 255, 0.16);
+}
+
+.rrp-est__line {
+  display: flex;
+  justify-content: space-between;
+  gap: 14px;
+  font-size: 0.89rem;
+  color: rgba(255, 255, 255, 0.82);
+}
+
+.rrp-est__line--total {
+  margin-top: 5px;
+  padding-top: 9px;
+  border-top: 1px solid rgba(255, 255, 255, 0.16);
+  font-weight: 700;
+  color: #fff;
+}
+
+.rrp-est__badge {
+  display: inline-block;
+  margin: 16px 0 0;
+  padding: 6px 12px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.14);
+  font-size: 0.78rem;
+  font-weight: 650;
+}
+
+.rrp-est__badge--emergency {
+  background: var(--est-emergency);
+  color: #fff;
+}
+
+.rrp-est__disclaimer {
+  margin: 14px 0 0;
+  font-size: 0.76rem;
+  line-height: 1.45;
+  color: rgba(255, 255, 255, 0.58);
+}
+
+.rrp-est__jump {
+  width: 100%;
+  margin-top: 18px;
+}
+
+/* ---------- HubL price matrix ---------- */
+
+.rrp-est__matrix {
+  margin-top: clamp(24px, 4vw, 36px);
+  border: 1px solid var(--rrp-hairline, #e1e6ee);
+  border-radius: var(--rrp-radius, 14px);
+  background: #fff;
+}
+
+.rrp-est__matrix-toggle {
+  padding: 15px 18px;
+  font-family: var(--rrp-font-heading);
+  font-weight: 650;
+  color: var(--rrp-navy, #0b2545);
+  cursor: pointer;
+}
+
+.rrp-est__matrix-scroll {
+  overflow-x: auto;
+  padding: 0 18px 18px;
+  -webkit-overflow-scrolling: touch;
+}
+
+.rrp-est__table {
+  width: 100%;
+  min-width: 540px;
+  border-collapse: collapse;
+  font-size: 0.9rem;
+}
+
+.rrp-est__table th,
+.rrp-est__table td {
+  padding: 11px 12px;
+  text-align: left;
+  border-bottom: 1px solid var(--rrp-hairline, #e1e6ee);
+  vertical-align: top;
+}
+
+.rrp-est__table thead th {
+  font-size: 0.74rem;
+  font-weight: 700;
+  letter-spacing: 0.07em;
+  text-transform: uppercase;
+  color: var(--rrp-ink-muted, #5a6472);
+}
+
+.rrp-est__table tbody th { font-weight: 650; color: var(--rrp-navy, #0b2545); }
+
+.rrp-est__table tbody tr:last-child th,
+.rrp-est__table tbody tr:last-child td { border-bottom: 0; }
+
+.rrp-est__cell--emergency { color: var(--est-emergency); font-weight: 650; }
+
+/* ---------- Form ---------- */
+
+.rrp-est__form {
+  margin-top: clamp(28px, 5vw, 44px);
+  padding: clamp(20px, 4vw, 32px);
+  border-radius: var(--rrp-radius, 14px);
+  background: #fff;
+  border: 1px solid var(--rrp-hairline, #e1e6ee);
+}
+
+.rrp-est__form-title {
+  margin: 0 0 18px;
+  font-size: clamp(1.25rem, 3.4vw, 1.6rem);
+  color: var(--rrp-navy, #0b2545);
+}
+
+.rrp-est__form-empty {
+  margin: 0;
+  padding: 14px 16px;
+  border-radius: 10px;
+  background: #fff6e5;
+  border: 1px solid #f0d3a0;
+  font-size: 0.9rem;
+}
+
+/* HubSpot form chrome */
+
+.rrp-est__form .hs-form-field { margin-bottom: 16px; }
+
+.rrp-est__form .hs-form-field > label {
+  display: block;
+  margin-bottom: 6px;
+  font-size: 0.86rem;
+  font-weight: 650;
+  color: var(--rrp-navy, #0b2545);
+}
+
+.rrp-est__form .hs-input:not([type="checkbox"]):not([type="radio"]) {
+  width: 100%;
+  min-height: 48px;
+  padding: 11px 14px;
+  border: 1px solid var(--rrp-hairline, #e1e6ee);
+  border-radius: 10px;
+  background: #fff;
+}
+
+.rrp-est__form textarea.hs-input { min-height: 112px; resize: vertical; }
+
+.rrp-est__form .hs-input:focus {
+  border-color: var(--est-accent);
+  outline: 2px solid color-mix(in srgb, var(--est-accent) 35%, #fff);
+  outline-offset: 1px;
+}
+
+.rrp-est__form .hs-button {
+  min-height: 52px;
+  padding: 13px 28px;
+  border: 0;
+  border-radius: calc(var(--rrp-radius, 14px) * 0.7);
+  background: var(--est-emergency);
+  color: #fff;
+  font-family: var(--rrp-font-heading);
+  font-size: 1rem;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.rrp-est__form .hs-button:hover { filter: brightness(1.07); }
+
+.rrp-est__form .hs-error-msg,
+.rrp-est__form .hs-error-msgs label {
+  color: var(--est-emergency);
+  font-size: 0.82rem;
+}
+
+/* Hidden fields the module populates must never take up space, even if the
+   form builder leaves their wrapper in the flow. */
+.rrp-est__form .hs-form-field:has(input[type="hidden"]) { display: none; }
+.rrp-est__form input[type="hidden"] { display: none; }

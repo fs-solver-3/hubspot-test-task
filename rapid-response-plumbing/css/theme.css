@@ -1,0 +1,224 @@
+/* Rapid Response Plumbing — theme-level layout, hero, nav, footer.
+   Module-specific styles live in each module's module.css. */
+
+.rrp-shell {
+  width: 100%;
+  max-width: var(--rrp-max-width, 1120px);
+  margin-inline: auto;
+  padding-inline: clamp(18px, 5vw, 32px);
+}
+
+.rrp-section { padding-block: clamp(44px, 8vw, 84px); }
+.rrp-section--estimator { background: var(--rrp-surface, #f6f8fb); }
+.rrp-section--areas { background: #fff; }
+.rrp-section--flex { padding-block: clamp(32px, 6vw, 64px); }
+
+/* ---------- Buttons ---------- */
+
+.rrp-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: 52px;
+  padding: 12px 24px;
+  border: 2px solid transparent;
+  border-radius: calc(var(--rrp-radius, 14px) * 0.7);
+  font-weight: 650;
+  font-size: 1rem;
+  text-decoration: none;
+  transition: transform 0.15s ease, background-color 0.15s ease, box-shadow 0.15s ease;
+}
+
+.rrp-btn:hover { transform: translateY(-1px); }
+
+.rrp-btn--primary {
+  background: var(--rrp-emergency, #d7263d);
+  color: #fff;
+  box-shadow: 0 10px 24px -12px rgba(215, 38, 61, 0.9);
+}
+
+.rrp-btn--ghost {
+  border-color: rgba(255, 255, 255, 0.45);
+  color: #fff;
+}
+
+.rrp-btn--ghost:hover { background: rgba(255, 255, 255, 0.1); }
+
+/* ---------- Header / nav ---------- */
+
+.rrp-nav {
+  background: var(--rrp-navy, #0b2545);
+  color: #fff;
+}
+
+.rrp-nav__inner {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 20px;
+  min-height: 72px;
+}
+
+.rrp-nav__brand {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-family: var(--rrp-font-heading);
+  font-weight: 700;
+  font-size: 1.125rem;
+  text-decoration: none;
+  letter-spacing: -0.01em;
+}
+
+.rrp-nav__mark {
+  display: grid;
+  place-items: center;
+  width: 34px; height: 34px;
+  border-radius: 10px;
+  background: var(--rrp-accent, #0e7c7b);
+  font-size: 1rem;
+}
+
+.rrp-nav__links {
+  display: flex;
+  align-items: center;
+  gap: clamp(14px, 2.5vw, 28px);
+}
+
+.rrp-nav__link {
+  font-size: 0.95rem;
+  font-weight: 550;
+  text-decoration: none;
+  opacity: 0.85;
+}
+
+.rrp-nav__link:hover { opacity: 1; }
+
+.rrp-nav__phone {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 10px 16px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.12);
+  font-weight: 650;
+  font-size: 0.95rem;
+  text-decoration: none;
+  white-space: nowrap;
+}
+
+@media (max-width: 767px) {
+  .rrp-nav__links { display: none; }
+}
+
+/* ---------- Hero ---------- */
+
+.rrp-hero {
+  position: relative;
+  padding-block: clamp(48px, 9vw, 96px);
+  background:
+    radial-gradient(120% 120% at 88% 8%, rgba(14, 124, 123, 0.5) 0%, rgba(14, 124, 123, 0) 55%),
+    var(--rrp-navy, #0b2545);
+  color: #fff;
+  overflow: hidden;
+}
+
+.rrp-hero__grid { display: grid; gap: clamp(26px, 4vw, 40px); }
+
+/* min-width:0 stops the long hero headline forcing the grid wider than
+   the viewport on narrow screens. */
+.rrp-hero__copy { min-width: 0; }
+
+.rrp-hero__eyebrow {
+  margin: 0 0 14px;
+  font-size: 0.8rem;
+  font-weight: 700;
+  letter-spacing: 0.13em;
+  text-transform: uppercase;
+  color: #8fe3e1;
+}
+
+.rrp-hero__title {
+  max-width: 17ch;
+  margin: 0 0 16px;
+  font-size: clamp(2.1rem, 6.2vw, 3.5rem);
+}
+
+.rrp-hero__lede {
+  max-width: 54ch;
+  font-size: clamp(1rem, 2.4vw, 1.15rem);
+  color: rgba(255, 255, 255, 0.82);
+}
+
+.rrp-hero__actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin-top: 28px;
+}
+
+.rrp-hero__badges {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+.rrp-hero__badge {
+  padding: 8px 14px;
+  border: 1px solid rgba(255, 255, 255, 0.22);
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.06);
+  font-size: 0.85rem;
+  font-weight: 550;
+  color: rgba(255, 255, 255, 0.9);
+}
+
+@media (min-width: 992px) {
+  .rrp-hero__grid {
+    grid-template-columns: minmax(0, 1.35fr) minmax(0, 0.65fr);
+    align-items: center;
+  }
+  .rrp-hero__badges { flex-direction: column; align-items: flex-start; }
+}
+
+/* ---------- Footer ---------- */
+
+.rrp-footer {
+  padding-block: 40px;
+  background: var(--rrp-navy, #0b2545);
+  color: rgba(255, 255, 255, 0.76);
+}
+
+.rrp-footer__inner {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 20px;
+  justify-content: space-between;
+}
+
+.rrp-footer__brand {
+  margin: 0 0 4px;
+  font-family: var(--rrp-font-heading);
+  font-weight: 700;
+  font-size: 1.05rem;
+  color: #fff;
+}
+
+.rrp-footer__note { margin: 0; font-size: 0.88rem; }
+
+.rrp-footer__contact { text-align: left; }
+
+.rrp-footer__phone {
+  display: block;
+  margin-bottom: 4px;
+  font-family: var(--rrp-font-heading);
+  font-size: 1.25rem;
+  font-weight: 700;
+  color: #fff;
+  text-decoration: none;
+}
+
+@media (min-width: 768px) {
+  .rrp-footer__contact { text-align: right; }
+}

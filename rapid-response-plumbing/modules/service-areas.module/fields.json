@@ -1,0 +1,64 @@
+[
+  {
+    "id": "heading",
+    "name": "heading",
+    "label": "Section heading",
+    "type": "text",
+    "default": "Where our crews run"
+  },
+  {
+    "id": "intro",
+    "name": "intro",
+    "label": "Section intro",
+    "type": "richtext",
+    "default": "<p>Coverage, response windows and after-hours availability come straight from the <strong>service_areas</strong> HubDB table, so dispatch updates one row and the page follows.</p>"
+  },
+  {
+    "id": "table",
+    "name": "table",
+    "label": "HubDB table",
+    "help_text": "Select the <code>service_areas</code> table. Expected columns: city, state, zip_code, region, response_time_minutes, emergency_available, surcharge, notes.",
+    "type": "hubdbtable",
+    "required": true
+  },
+  {
+    "id": "max_rows",
+    "name": "max_rows",
+    "label": "Maximum rows",
+    "type": "number",
+    "min": 1,
+    "max": 500,
+    "default": 60
+  },
+  {
+    "id": "only_emergency",
+    "name": "only_emergency",
+    "label": "Show only areas with 24/7 emergency cover",
+    "type": "boolean",
+    "display": "toggle",
+    "default": false
+  },
+  {
+    "id": "group_by_region",
+    "name": "group_by_region",
+    "label": "Group results by region",
+    "type": "boolean",
+    "display": "toggle",
+    "default": true
+  },
+  {
+    "id": "show_search",
+    "name": "show_search",
+    "label": "Show ZIP / city filter",
+    "type": "boolean",
+    "display": "toggle",
+    "default": true
+  },
+  {
+    "id": "empty_text",
+    "name": "empty_text",
+    "label": "Empty state message",
+    "type": "text",
+    "default": "No service areas published yet. Add rows to the HubDB table and publish it."
+  }
+]

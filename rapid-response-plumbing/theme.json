@@ -1,0 +1,23 @@
+{
+  "label": "Rapid Response Plumbing",
+  "preview_path": "./templates/service-estimator-landing.html",
+  "enable_domain_stylesheets": false,
+  "version": "1.0.0",
+  "author": {
+    "name": "Service Estimator & Dispatch — CMS test project",
+    "url": ""
+  },
+  "documentation_url": "",
+  "responsive_breakpoints": [
+    {
+      "name": "mobile",
+      "mediaQuery": "@media (max-width: 575px)",
+      "previewWidth": { "value": 390 }
+    },
+    {
+      "name": "tablet",
+      "mediaQuery": "@media (max-width: 991px)",
+      "previewWidth": { "value": 810 }
+    }
+  ]
+}

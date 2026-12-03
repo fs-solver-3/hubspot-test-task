@@ -1,0 +1,41 @@
+[
+  {
+    "id": "brand_name",
+    "name": "brand_name",
+    "label": "Brand name",
+    "type": "text",
+    "default": "Rapid Response Plumbing"
+  },
+  {
+    "id": "brand_mark",
+    "name": "brand_mark",
+    "label": "Brand mark (emoji or 1–2 letters)",
+    "type": "text",
+    "default": "RR"
+  },
+  {
+    "id": "links",
+    "name": "links",
+    "label": "Navigation links",
+    "help_text": "A repeater is used instead of a HubSpot menu field so the theme works in a brand-new sandbox with no menus defined.",
+    "type": "group",
+    "occurrence": { "min": 0, "max": 6, "default": 3 },
+    "children": [
+      { "id": "links.label", "name": "label", "label": "Label", "type": "text", "default": "Link" },
+      { "id": "links.url", "name": "url", "label": "URL", "type": "url", "default": { "type": "EXTERNAL", "href": "#" } }
+    ],
+    "default": [
+      { "label": "Estimator", "url": { "type": "EXTERNAL", "href": "#estimator" } },
+      { "label": "Service areas", "url": { "type": "EXTERNAL", "href": "#service-areas" } },
+      { "label": "Emergency", "url": { "type": "EXTERNAL", "href": "#estimator" } }
+    ]
+  },
+  {
+    "id": "show_phone",
+    "name": "show_phone",
+    "label": "Show dispatch phone",
+    "type": "boolean",
+    "display": "toggle",
+    "default": true
+  }
+]

@@ -1,0 +1,358 @@
+[
+  {
+    "id": "heading",
+    "name": "heading",
+    "label": "Section heading",
+    "type": "text",
+    "required": true,
+    "default": "Build your estimate"
+  },
+  {
+    "id": "subheading",
+    "name": "subheading",
+    "label": "Section intro",
+    "type": "richtext",
+    "default": "<p>Three steps. No call-out fee, no surprises on the invoice.</p>"
+  },
+
+  {
+    "id": "services",
+    "name": "services",
+    "label": "Service options & pricing",
+    "help_text": "Each row becomes a selectable card. <strong>CRM value</strong> must match an option on the <code>plumbing_service_type</code> contact property exactly, or the workflow branch will not match.",
+    "type": "group",
+    "expanded": false,
+    "occurrence": { "min": 1, "max": 10, "default": 4 },
+    "children": [
+      {
+        "id": "services.name",
+        "name": "name",
+        "label": "Service name",
+        "type": "text",
+        "required": true,
+        "default": "New service"
+      },
+      {
+        "id": "services.crm_value",
+        "name": "crm_value",
+        "label": "CRM value (internal)",
+        "help_text": "Internal value sent to <code>plumbing_service_type</code>.",
+        "type": "text",
+        "required": true,
+        "default": "other"
+      },
+      {
+        "id": "services.icon",
+        "name": "icon",
+        "label": "Icon",
+        "type": "choice",
+        "display": "select",
+        "default": "wrench",
+        "choices": [
+          ["wrench", "Wrench"],
+          ["droplet", "Droplet / leak"],
+          ["flame", "Water heater"],
+          ["drain", "Drain / blockage"],
+          ["alert", "Burst / emergency"]
+        ]
+      },
+      {
+        "id": "services.description",
+        "name": "description",
+        "label": "Short description",
+        "type": "text",
+        "default": ""
+      },
+      {
+        "id": "services.rate_type",
+        "name": "rate_type",
+        "label": "Rate type",
+        "type": "choice",
+        "display": "radio",
+        "default": "flat",
+        "choices": [
+          ["flat", "Flat rate"],
+          ["hourly", "Hourly"]
+        ]
+      },
+      {
+        "id": "services.base_price",
+        "name": "base_price",
+        "label": "Base price",
+        "type": "number",
+        "required": true,
+        "min": 0,
+        "step": 5,
+        "default": 180
+      },
+      {
+        "id": "services.typical_hours",
+        "name": "typical_hours",
+        "label": "Typical hours on site",
+        "help_text": "Used to turn the hourly rate into an estimate.",
+        "type": "number",
+        "min": 0.5,
+        "max": 24,
+        "step": 0.5,
+        "default": 2,
+        "visibility": {
+          "controlling_field": "services.rate_type",
+          "controlling_value_regex": "hourly",
+          "operator": "EQUAL"
+        }
+      },
+      {
+        "id": "services.popular",
+        "name": "popular",
+        "label": "Flag as most requested",
+        "type": "boolean",
+        "display": "checkbox",
+        "default": false
+      }
+    ],
+    "default": [
+      {
+        "name": "Leak detection & repair",
+        "crm_value": "leak_repair",
+        "icon": "droplet",
+        "description": "Pinhole leaks, slab leaks, dripping supply lines.",
+        "rate_type": "flat",
+        "base_price": 189,
+        "typical_hours": 2,
+        "popular": true
+      },
+      {
+        "name": "Blocked drain clearing",
+        "crm_value": "drain_clearing",
+        "icon": "drain",
+        "description": "Camera inspection plus mechanical clearing.",
+        "rate_type": "flat",
+        "base_price": 149,
+        "typical_hours": 1.5,
+        "popular": false
+      },
+      {
+        "name": "Water heater service",
+        "crm_value": "water_heater",
+        "icon": "flame",
+        "description": "Diagnosis, flush, thermostat or element replacement.",
+        "rate_type": "hourly",
+        "base_price": 110,
+        "typical_hours": 2.5,
+        "popular": false
+      },
+      {
+        "name": "Burst pipe / no water",
+        "crm_value": "burst_pipe",
+        "icon": "alert",
+        "description": "Isolate, make safe, repair and pressure-test.",
+        "rate_type": "hourly",
+        "base_price": 135,
+        "typical_hours": 3,
+        "popular": false
+      }
+    ]
+  },
+
+  {
+    "id": "addons",
+    "name": "addons",
+    "label": "Optional add-ons",
+    "type": "group",
+    "expanded": false,
+    "occurrence": { "min": 0, "max": 6, "default": 3 },
+    "children": [
+      {
+        "id": "addons.label",
+        "name": "label",
+        "label": "Add-on",
+        "type": "text",
+        "default": "Add-on"
+      },
+      {
+        "id": "addons.price",
+        "name": "price",
+        "label": "Price",
+        "type": "number",
+        "min": 0,
+        "step": 5,
+        "default": 45
+      },
+      {
+        "id": "addons.preselected",
+        "name": "preselected",
+        "label": "Pre-selected",
+        "type": "boolean",
+        "display": "checkbox",
+        "default": false
+      }
+    ],
+    "default": [
+      { "label": "Camera drain inspection", "price": 85, "preselected": false },
+      { "label": "Water pressure & valve check", "price": 45, "preselected": true },
+      { "label": "Haul away & dispose old unit", "price": 65, "preselected": false }
+    ]
+  },
+
+  {
+    "id": "urgency",
+    "name": "urgency",
+    "label": "Urgency tiers",
+    "help_text": "The CRM values below are written to <code>urgency_level</code> and are what the routing workflow branches on.",
+    "type": "group",
+    "expanded": false,
+    "children": [
+      {
+        "id": "urgency.standard_label",
+        "name": "standard_label",
+        "label": "Standard - label",
+        "type": "text",
+        "default": "Standard booking"
+      },
+      {
+        "id": "urgency.standard_note",
+        "name": "standard_note",
+        "label": "Standard - note",
+        "type": "text",
+        "default": "Next available slot, Mon-Sat 7am-7pm"
+      },
+      {
+        "id": "urgency.standard_value",
+        "name": "standard_value",
+        "label": "Standard - CRM value",
+        "type": "text",
+        "required": true,
+        "default": "standard"
+      },
+      {
+        "id": "urgency.standard_multiplier",
+        "name": "standard_multiplier",
+        "label": "Standard - rate multiplier",
+        "type": "number",
+        "min": 0.5,
+        "max": 3,
+        "step": 0.05,
+        "default": 1
+      },
+      {
+        "id": "urgency.emergency_label",
+        "name": "emergency_label",
+        "label": "Emergency - label",
+        "type": "text",
+        "default": "Emergency dispatch"
+      },
+      {
+        "id": "urgency.emergency_note",
+        "name": "emergency_note",
+        "label": "Emergency - note",
+        "type": "text",
+        "default": "On-call crew, 24/7, under 2 hours"
+      },
+      {
+        "id": "urgency.emergency_value",
+        "name": "emergency_value",
+        "label": "Emergency - CRM value",
+        "type": "text",
+        "required": true,
+        "default": "emergency"
+      },
+      {
+        "id": "urgency.emergency_multiplier",
+        "name": "emergency_multiplier",
+        "label": "Emergency - rate multiplier",
+        "type": "number",
+        "min": 1,
+        "max": 4,
+        "step": 0.05,
+        "default": 1.5
+      },
+      {
+        "id": "urgency.emergency_callout_fee",
+        "name": "emergency_callout_fee",
+        "label": "Emergency - call-out fee",
+        "type": "number",
+        "min": 0,
+        "step": 5,
+        "default": 95
+      }
+    ]
+  },
+
+  {
+    "id": "pricing",
+    "name": "pricing",
+    "label": "Pricing display",
+    "type": "group",
+    "expanded": false,
+    "children": [
+      {
+        "id": "pricing.currency_symbol",
+        "name": "currency_symbol",
+        "label": "Currency symbol",
+        "type": "text",
+        "default": "$"
+      },
+      {
+        "id": "pricing.trip_fee",
+        "name": "trip_fee",
+        "label": "Trip fee",
+        "type": "number",
+        "min": 0,
+        "step": 5,
+        "default": 0
+      },
+      {
+        "id": "pricing.show_range",
+        "name": "show_range",
+        "label": "Show estimate as a range",
+        "type": "boolean",
+        "display": "toggle",
+        "default": true
+      },
+      {
+        "id": "pricing.range_spread",
+        "name": "range_spread",
+        "label": "Range spread (+/- %)",
+        "type": "number",
+        "min": 0,
+        "max": 40,
+        "step": 1,
+        "suffix": "%",
+        "default": 12,
+        "visibility": {
+          "controlling_field": "pricing.show_range",
+          "controlling_value_regex": "true",
+          "operator": "EQUAL"
+        }
+      },
+      {
+        "id": "pricing.disclaimer",
+        "name": "disclaimer",
+        "label": "Disclaimer",
+        "type": "text",
+        "default": "Estimate only. Final price is confirmed on site before any work starts."
+      }
+    ]
+  },
+
+  {
+    "id": "form_heading",
+    "name": "form_heading",
+    "label": "Form heading",
+    "type": "text",
+    "default": "Send this estimate to dispatch"
+  },
+  {
+    "id": "form",
+    "name": "form",
+    "label": "Dispatch form",
+    "help_text": "Must include hidden fields <code>plumbing_service_type</code>, <code>urgency_level</code> and <code>estimated_quote_amount</code> - the module fills them from the live estimate.",
+    "type": "form",
+    "required": true,
+    "default": {
+      "form_type": "HUBSPOT",
+      "response_type": "inline",
+      "message": "<p>Got it. Dispatch has your estimate - emergency jobs get a call back within 15 minutes.</p>"
+    }
+  }
+]

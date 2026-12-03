@@ -1,0 +1,8 @@
+{
+  "global": false,
+  "label": "Service areas (HubDB)",
+  "description": "Renders coverage, response windows and after-hours availability from a HubDB table via hubdb_table_rows(), grouped by region in HubL with an optional client-side ZIP filter.",
+  "is_available_for_new_content": true,
+  "host_template_types": ["PAGE"],
+  "categories": ["functionality", "body_content"]
+}

@@ -1,0 +1,61 @@
+<!doctype html>
+<html lang="{{ html_lang }}" {{ html_lang_dir }}>
+  <head>
+    <meta charset="utf-8">
+    <title>{{ page_meta.html_title }}</title>
+    <meta name="description" content="{{ page_meta.meta_description }}">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+
+    {# ---- Google Fonts: only request families that are actually configured ---- #}
+    {% set heading_family = theme.typography.heading_font.font %}
+    {% set body_family = theme.typography.body_font.font %}
+    {% if theme.typography.heading_font.font_set == "GOOGLE" or theme.typography.body_font.font_set == "GOOGLE" %}
+      <link rel="preconnect" href="https://fonts.googleapis.com">
+      <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+      <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family={{ heading_family|replace(' ', '+') }}:wght@400;600;700{% if body_family != heading_family %}&family={{ body_family|replace(' ', '+') }}:wght@400;600{% endif %}&display=swap">
+    {% endif %}
+
+    {{ require_css(get_asset_url("../../css/reset.css")) }}
+    {{ require_css(get_asset_url("../../css/theme.css")) }}
+    {{ require_js(get_asset_url("../../js/theme.js")) }}
+
+    {# ---- Theme fields -> CSS custom properties.
+           Kept in the layout rather than in a HubL-templated .css file so the
+           stylesheets stay cacheable, lint-clean and portable. ---- #}
+    <style>
+      :root {
+        --rrp-navy: {{ theme.brand.primary.color }};
+        --rrp-navy-ink: color-mix(in srgb, {{ theme.brand.primary.color }} 86%, #000);
+        --rrp-accent: {{ theme.brand.accent.color }};
+        --rrp-emergency: {{ theme.brand.emergency.color }};
+        --rrp-surface: {{ theme.brand.surface.color }};
+        --rrp-ink: {{ theme.brand.ink.color }};
+        --rrp-ink-muted: color-mix(in srgb, {{ theme.brand.ink.color }} 62%, {{ theme.brand.surface.color }});
+        --rrp-hairline: color-mix(in srgb, {{ theme.brand.ink.color }} 14%, {{ theme.brand.surface.color }});
+        --rrp-max-width: {{ theme.layout.max_width }}px;
+        --rrp-radius: {{ theme.layout.radius }}px;
+        --rrp-font-heading: {{ heading_family }}, "Segoe UI", system-ui, -apple-system, sans-serif;
+        --rrp-font-body: {{ body_family }}, "Segoe UI", system-ui, -apple-system, sans-serif;
+        --rrp-body-size: {{ theme.typography.body_font.size }}{{ theme.typography.body_font.size_unit }};
+      }
+    </style>
+
+    {{ standard_header_includes }}
+  </head>
+
+  <body class="rrp-body {{ builtin_body_classes }}">
+    {% block header %}
+      {% module "site_nav" path="../../modules/site-nav", label="Site navigation" %}
+    {% endblock header %}
+
+    <main id="main-content" role="main">
+      {% block body %}{% endblock body %}
+    </main>
+
+    {% block footer %}
+      {% include "../partials/footer.html" %}
+    {% endblock footer %}
+
+    {{ standard_footer_includes }}
+  </body>
+</html>

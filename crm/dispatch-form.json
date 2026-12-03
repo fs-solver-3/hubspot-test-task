@@ -1,0 +1,179 @@
+{
+  "_comment": "Marketing Forms v3 payload for the dispatch form. The three fields the estimator fills are marked hidden:true — module.js writes them from the live estimate, so visitors never see or type them. Create with scripts/setup-portal.mjs, or rebuild by hand in Marketing > Forms; either way the field names must stay exactly as below.",
+
+  "formType": "hubspot",
+  "name": "Service estimator - dispatch request",
+  "archived": false,
+
+  "configuration": {
+    "language": "en",
+    "cloneable": true,
+    "postSubmitAction": {
+      "type": "thank_you",
+      "value": "<p>Got it. Dispatch has your estimate — emergency jobs get a call back within 15 minutes.</p>"
+    },
+    "editable": true,
+    "archivable": true,
+    "recaptchaEnabled": false,
+    "notifyContactOwner": false,
+    "notifyRecipients": [],
+    "createNewContactForNewEmail": false,
+    "prePopulateKnownValues": true,
+    "allowLinkToResetKnownValues": false
+  },
+
+  "displayOptions": {
+    "renderRawHtml": true,
+    "theme": "default_style",
+    "submitButtonText": "Send to dispatch",
+    "style": {
+      "fontFamily": "inherit",
+      "backgroundWidth": "100%",
+      "labelTextColor": "#0B2545",
+      "labelTextSize": "14px",
+      "helpTextColor": "#5A6472",
+      "helpTextSize": "13px",
+      "legalConsentTextColor": "#5A6472",
+      "legalConsentTextSize": "13px",
+      "submitColor": "#D7263D",
+      "submitAlignment": "left",
+      "submitFontColor": "#FFFFFF",
+      "submitSize": "16px"
+    },
+    "cssClass": "rrp-dispatch-form"
+  },
+
+  "legalConsentOptions": { "type": "none" },
+
+  "fieldGroups": [
+    {
+      "groupType": "default_group",
+      "richTextType": "text",
+      "fields": [
+        {
+          "objectTypeId": "0-1",
+          "name": "firstname",
+          "label": "First name",
+          "required": true,
+          "hidden": false,
+          "fieldType": "single_line_text",
+          "placeholder": "Dana"
+        },
+        {
+          "objectTypeId": "0-1",
+          "name": "lastname",
+          "label": "Last name",
+          "required": true,
+          "hidden": false,
+          "fieldType": "single_line_text",
+          "placeholder": "Okafor"
+        }
+      ]
+    },
+    {
+      "groupType": "default_group",
+      "richTextType": "text",
+      "fields": [
+        {
+          "objectTypeId": "0-1",
+          "name": "email",
+          "label": "Email",
+          "required": true,
+          "hidden": false,
+          "fieldType": "email",
+          "placeholder": "you@example.com"
+        }
+      ]
+    },
+    {
+      "groupType": "default_group",
+      "richTextType": "text",
+      "fields": [
+        {
+          "objectTypeId": "0-1",
+          "name": "phone",
+          "label": "Mobile number",
+          "required": true,
+          "hidden": false,
+          "fieldType": "phone",
+          "helpText": "Emergency crews call before they roll."
+        }
+      ]
+    },
+    {
+      "groupType": "default_group",
+      "richTextType": "text",
+      "fields": [
+        {
+          "objectTypeId": "0-1",
+          "name": "zip",
+          "label": "Service ZIP code",
+          "required": true,
+          "hidden": false,
+          "fieldType": "single_line_text",
+          "placeholder": "60607"
+        }
+      ]
+    },
+    {
+      "groupType": "default_group",
+      "richTextType": "text",
+      "fields": [
+        {
+          "objectTypeId": "0-1",
+          "name": "message",
+          "label": "What's happening?",
+          "required": false,
+          "hidden": false,
+          "fieldType": "multi_line_text",
+          "placeholder": "Water under the kitchen sink since this morning..."
+        }
+      ]
+    },
+    {
+      "groupType": "default_group",
+      "richTextType": "text",
+      "fields": [
+        {
+          "objectTypeId": "0-1",
+          "name": "plumbing_service_type",
+          "label": "Plumbing service type",
+          "required": true,
+          "hidden": true,
+          "fieldType": "single_line_text",
+          "helpText": "Filled by the estimator module."
+        }
+      ]
+    },
+    {
+      "groupType": "default_group",
+      "richTextType": "text",
+      "fields": [
+        {
+          "objectTypeId": "0-1",
+          "name": "urgency_level",
+          "label": "Urgency level",
+          "required": true,
+          "hidden": true,
+          "fieldType": "single_line_text",
+          "helpText": "Filled by the estimator module. Drives the routing workflow."
+        }
+      ]
+    },
+    {
+      "groupType": "default_group",
+      "richTextType": "text",
+      "fields": [
+        {
+          "objectTypeId": "0-1",
+          "name": "estimated_quote_amount",
+          "label": "Estimated quote amount",
+          "required": false,
+          "hidden": true,
+          "fieldType": "number",
+          "helpText": "Filled by the estimator module. Becomes the Deal amount."
+        }
+      ]
+    }
+  ]
+}

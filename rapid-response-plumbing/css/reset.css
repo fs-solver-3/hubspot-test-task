@@ -1,0 +1,63 @@
+/* Rapid Response Plumbing — minimal reset.
+   No HubL in here on purpose: design tokens arrive as CSS custom properties
+   from the layout, which keeps this file static and cacheable. */
+
+*,
+*::before,
+*::after { box-sizing: border-box; }
+
+html { -webkit-text-size-adjust: 100%; }
+
+body {
+  margin: 0;
+  font-family: var(--rrp-font-body, system-ui, sans-serif);
+  font-size: var(--rrp-body-size, 17px);
+  line-height: 1.6;
+  color: var(--rrp-ink, #16202e);
+  background: var(--rrp-surface, #f6f8fb);
+  -webkit-font-smoothing: antialiased;
+}
+
+h1, h2, h3, h4 {
+  margin: 0 0 0.5em;
+  font-family: var(--rrp-font-heading, system-ui, sans-serif);
+  line-height: 1.15;
+  letter-spacing: -0.015em;
+}
+
+p { margin: 0 0 1em; }
+p:last-child { margin-bottom: 0; }
+
+img, svg, video { max-width: 100%; height: auto; display: block; }
+
+ul, ol { margin: 0; padding: 0; }
+li { list-style: none; }
+
+a { color: inherit; }
+
+button, input, select, textarea { font: inherit; color: inherit; }
+
+button { cursor: pointer; }
+
+:where(a, button, input, select, textarea, [tabindex]):focus-visible {
+  outline: 3px solid var(--rrp-accent, #0e7c7b);
+  outline-offset: 2px;
+  border-radius: 4px;
+}
+
+.rrp-visually-hidden {
+  position: absolute !important;
+  width: 1px; height: 1px;
+  margin: -1px; padding: 0;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+  }
+}
