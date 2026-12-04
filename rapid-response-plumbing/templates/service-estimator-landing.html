@@ -22,15 +22,17 @@
           {% text "hero_title" label="Hero headline", value="Know the price before we knock.", no_wrapper=True %}
         </h1>
         <div class="rrp-hero__lede">
-          {% richtext "hero_lede" label="Hero paragraph", html="<p>Pick your job, tell us how urgent it is, and get an instant estimate. Emergency requests are routed to an on-call crew in under 15 minutes.</p>" %}
+          {% rich_text "hero_lede" label="Hero paragraph", html="<p>Pick your job, tell us how urgent it is, and get an instant estimate. Emergency requests are routed to an on-call crew in under 15 minutes.</p>" %}
         </div>
 
         <div class="rrp-hero__actions">
           <a class="rrp-btn rrp-btn--primary" href="#estimator">
             {% text "hero_cta" label="Primary button text", value="Get my instant estimate", no_wrapper=True %}
           </a>
-          <a class="rrp-btn rrp-btn--ghost" href="tel:{{ theme.dispatch.phone|regex_replace('[^0-9+]', '') }}">
-            Call {{ theme.dispatch.phone }}
+          {% text "hero_phone" label="Hero call button number", value="(555) 010-9111", export_to_template_context=True %}
+          {% set hero_phone = widget_data.hero_phone.value %}
+          <a class="rrp-btn rrp-btn--ghost" href="tel:{{ hero_phone|regex_replace('[^0-9+]', '') }}">
+            Call {{ hero_phone }}
           </a>
         </div>
       </div>

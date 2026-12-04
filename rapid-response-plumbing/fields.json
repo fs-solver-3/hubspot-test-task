@@ -11,35 +11,50 @@
         "name": "primary",
         "label": "Primary (navy)",
         "type": "color",
-        "default": { "color": "#0B2545", "opacity": 100 }
+        "default": {
+          "color": "#0B2545",
+          "opacity": 100
+        }
       },
       {
         "id": "brand.accent",
         "name": "accent",
         "label": "Accent (standard service)",
         "type": "color",
-        "default": { "color": "#0E7C7B", "opacity": 100 }
+        "default": {
+          "color": "#0E7C7B",
+          "opacity": 100
+        }
       },
       {
         "id": "brand.emergency",
         "name": "emergency",
         "label": "Emergency",
         "type": "color",
-        "default": { "color": "#D7263D", "opacity": 100 }
+        "default": {
+          "color": "#D7263D",
+          "opacity": 100
+        }
       },
       {
         "id": "brand.surface",
         "name": "surface",
         "label": "Page background",
         "type": "color",
-        "default": { "color": "#F6F8FB", "opacity": 100 }
+        "default": {
+          "color": "#F6F8FB",
+          "opacity": 100
+        }
       },
       {
         "id": "brand.ink",
         "name": "ink",
         "label": "Body text",
         "type": "color",
-        "default": { "color": "#16202E", "opacity": 100 }
+        "default": {
+          "color": "#16202E",
+          "opacity": 100
+        }
       }
     ]
   },
@@ -103,28 +118,6 @@
         "max": 28,
         "default": 14,
         "suffix": "px"
-      }
-    ]
-  },
-  {
-    "id": "dispatch",
-    "name": "dispatch",
-    "label": "Dispatch details",
-    "type": "group",
-    "children": [
-      {
-        "id": "dispatch.phone",
-        "name": "phone",
-        "label": "24/7 dispatch phone",
-        "type": "text",
-        "default": "(555) 010-9111"
-      },
-      {
-        "id": "dispatch.hours",
-        "name": "hours",
-        "label": "Hours note",
-        "type": "text",
-        "default": "Emergency crews dispatched 24/7 · Standard booking Mon–Sat 7am–7pm"
       }
     ]
   }

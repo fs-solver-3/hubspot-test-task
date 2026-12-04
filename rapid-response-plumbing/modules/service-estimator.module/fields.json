@@ -14,7 +14,6 @@
     "type": "richtext",
     "default": "<p>Three steps. No call-out fee, no surprises on the invoice.</p>"
   },
-
   {
     "id": "services",
     "name": "services",
@@ -22,11 +21,15 @@
     "help_text": "Each row becomes a selectable card. <strong>CRM value</strong> must match an option on the <code>plumbing_service_type</code> contact property exactly, or the workflow branch will not match.",
     "type": "group",
     "expanded": false,
-    "occurrence": { "min": 1, "max": 10, "default": 4 },
+    "occurrence": {
+      "min": 1,
+      "max": 10,
+      "default": 4
+    },
     "children": [
       {
-        "id": "services.name",
-        "name": "name",
+        "id": "services.service_name",
+        "name": "service_name",
         "label": "Service name",
         "type": "text",
         "required": true,
@@ -49,11 +52,26 @@
         "display": "select",
         "default": "wrench",
         "choices": [
-          ["wrench", "Wrench"],
-          ["droplet", "Droplet / leak"],
-          ["flame", "Water heater"],
-          ["drain", "Drain / blockage"],
-          ["alert", "Burst / emergency"]
+          [
+            "wrench",
+            "Wrench"
+          ],
+          [
+            "droplet",
+            "Droplet / leak"
+          ],
+          [
+            "flame",
+            "Water heater"
+          ],
+          [
+            "drain",
+            "Drain / blockage"
+          ],
+          [
+            "alert",
+            "Burst / emergency"
+          ]
         ]
       },
       {
@@ -71,8 +89,14 @@
         "display": "radio",
         "default": "flat",
         "choices": [
-          ["flat", "Flat rate"],
-          ["hourly", "Hourly"]
+          [
+            "flat",
+            "Flat rate"
+          ],
+          [
+            "hourly",
+            "Hourly"
+          ]
         ]
       },
       {
@@ -112,59 +136,62 @@
     ],
     "default": [
       {
-        "name": "Leak detection & repair",
         "crm_value": "leak_repair",
         "icon": "droplet",
         "description": "Pinhole leaks, slab leaks, dripping supply lines.",
         "rate_type": "flat",
         "base_price": 189,
         "typical_hours": 2,
-        "popular": true
+        "popular": true,
+        "service_name": "Leak detection & repair"
       },
       {
-        "name": "Blocked drain clearing",
         "crm_value": "drain_clearing",
         "icon": "drain",
         "description": "Camera inspection plus mechanical clearing.",
         "rate_type": "flat",
         "base_price": 149,
         "typical_hours": 1.5,
-        "popular": false
+        "popular": false,
+        "service_name": "Blocked drain clearing"
       },
       {
-        "name": "Water heater service",
         "crm_value": "water_heater",
         "icon": "flame",
         "description": "Diagnosis, flush, thermostat or element replacement.",
         "rate_type": "hourly",
         "base_price": 110,
         "typical_hours": 2.5,
-        "popular": false
+        "popular": false,
+        "service_name": "Water heater service"
       },
       {
-        "name": "Burst pipe / no water",
         "crm_value": "burst_pipe",
         "icon": "alert",
         "description": "Isolate, make safe, repair and pressure-test.",
         "rate_type": "hourly",
         "base_price": 135,
         "typical_hours": 3,
-        "popular": false
+        "popular": false,
+        "service_name": "Burst pipe / no water"
       }
     ]
   },
-
   {
     "id": "addons",
     "name": "addons",
     "label": "Optional add-ons",
     "type": "group",
     "expanded": false,
-    "occurrence": { "min": 0, "max": 6, "default": 3 },
+    "occurrence": {
+      "min": 0,
+      "max": 6,
+      "default": 3
+    },
     "children": [
       {
-        "id": "addons.label",
-        "name": "label",
+        "id": "addons.addon_label",
+        "name": "addon_label",
         "label": "Add-on",
         "type": "text",
         "default": "Add-on"
@@ -188,12 +215,23 @@
       }
     ],
     "default": [
-      { "label": "Camera drain inspection", "price": 85, "preselected": false },
-      { "label": "Water pressure & valve check", "price": 45, "preselected": true },
-      { "label": "Haul away & dispose old unit", "price": 65, "preselected": false }
+      {
+        "price": 85,
+        "preselected": false,
+        "addon_label": "Camera drain inspection"
+      },
+      {
+        "price": 45,
+        "preselected": true,
+        "addon_label": "Water pressure & valve check"
+      },
+      {
+        "price": 65,
+        "preselected": false,
+        "addon_label": "Haul away & dispose old unit"
+      }
     ]
   },
-
   {
     "id": "urgency",
     "name": "urgency",
@@ -277,7 +315,6 @@
       }
     ]
   },
-
   {
     "id": "pricing",
     "name": "pricing",
@@ -334,7 +371,6 @@
       }
     ]
   },
-
   {
     "id": "form_heading",
     "name": "form_heading",
@@ -346,13 +382,17 @@
     "id": "form",
     "name": "form",
     "label": "Dispatch form",
-    "help_text": "Must include hidden fields <code>plumbing_service_type</code>, <code>urgency_level</code> and <code>estimated_quote_amount</code> - the module fills them from the live estimate.",
+    "help_text": "Must include hidden fields <code>plumbing_service_type</code>, <code>urgency_level</code> and <code>estimated_quote_amount</code> - the module fills them from the live estimate. Both legacy (v2) and new-editor (v4) forms are selectable.",
     "type": "form",
     "required": true,
     "default": {
       "form_type": "HUBSPOT",
       "response_type": "inline",
       "message": "<p>Got it. Dispatch has your estimate - emergency jobs get a call back within 15 minutes.</p>"
-    }
+    },
+    "embed_versions": [
+      "v2",
+      "v4"
+    ]
   }
 ]

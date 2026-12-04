@@ -12,12 +12,9 @@
     {
       "name": "mobile",
       "mediaQuery": "@media (max-width: 575px)",
-      "previewWidth": { "value": 390 }
-    },
-    {
-      "name": "tablet",
-      "mediaQuery": "@media (max-width: 991px)",
-      "previewWidth": { "value": 810 }
+      "previewWidth": {
+        "value": 390
+      }
     }
   ]
 }

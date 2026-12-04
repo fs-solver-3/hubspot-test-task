@@ -6,23 +6,60 @@
   "allowPublicApiAccess": false,
   "enableChildTablePages": false,
   "columns": [
-    { "name": "city", "label": "City", "type": "TEXT" },
-    { "name": "state", "label": "State", "type": "TEXT" },
-    { "name": "zip_code", "label": "ZIP code", "type": "TEXT" },
+    {
+      "name": "city",
+      "label": "City",
+      "type": "TEXT"
+    },
+    {
+      "name": "state",
+      "label": "State",
+      "type": "TEXT"
+    },
+    {
+      "name": "zip_code",
+      "label": "ZIP code",
+      "type": "TEXT"
+    },
     {
       "name": "region",
       "label": "Region",
       "type": "SELECT",
       "options": [
-        { "name": "North Side", "type": "option" },
-        { "name": "West Loop & Near West", "type": "option" },
-        { "name": "South & Southwest", "type": "option" }
+        {
+          "name": "North Side",
+          "type": "option"
+        },
+        {
+          "name": "West Loop & Near West",
+          "type": "option"
+        },
+        {
+          "name": "South & Southwest",
+          "type": "option"
+        }
       ]
     },
-    { "name": "response_time_minutes", "label": "Response time (minutes)", "type": "NUMBER" },
-    { "name": "emergency_available", "label": "24/7 emergency cover", "type": "BOOLEAN" },
-    { "name": "surcharge", "label": "Travel surcharge", "type": "NUMBER" },
-    { "name": "notes", "label": "Dispatch notes", "type": "RICHTEXT" }
+    {
+      "name": "response_time_minutes",
+      "label": "Response time (minutes)",
+      "type": "NUMBER"
+    },
+    {
+      "name": "emergency_available",
+      "label": "24/7 emergency cover",
+      "type": "BOOLEAN"
+    },
+    {
+      "name": "surcharge",
+      "label": "Travel surcharge",
+      "type": "NUMBER"
+    },
+    {
+      "name": "notes",
+      "label": "Dispatch notes",
+      "type": "RICHTEXT"
+    }
   ],
   "rows": [
     {
@@ -31,9 +68,12 @@
         "city": "Lakeview",
         "state": "IL",
         "zip_code": "60614",
-        "region": { "name": "North Side", "type": "option" },
+        "region": {
+          "name": "North Side",
+          "type": "option"
+        },
         "response_time_minutes": 35,
-        "emergency_available": true,
+        "emergency_available": 1,
         "surcharge": 0,
         "notes": "<p>Two vans based at the Diversey depot.</p>"
       }
@@ -44,9 +84,12 @@
         "city": "Lincoln Park",
         "state": "IL",
         "zip_code": "60657",
-        "region": { "name": "North Side", "type": "option" },
+        "region": {
+          "name": "North Side",
+          "type": "option"
+        },
         "response_time_minutes": 40,
-        "emergency_available": true,
+        "emergency_available": 1,
         "surcharge": 0,
         "notes": "<p>Permit parking &mdash; crew will call on arrival.</p>"
       }
@@ -57,9 +100,12 @@
         "city": "Uptown",
         "state": "IL",
         "zip_code": "60640",
-        "region": { "name": "North Side", "type": "option" },
+        "region": {
+          "name": "North Side",
+          "type": "option"
+        },
         "response_time_minutes": 55,
-        "emergency_available": true,
+        "emergency_available": 1,
         "surcharge": 25
       }
     },
@@ -69,9 +115,12 @@
         "city": "Rogers Park",
         "state": "IL",
         "zip_code": "60626",
-        "region": { "name": "North Side", "type": "option" },
+        "region": {
+          "name": "North Side",
+          "type": "option"
+        },
         "response_time_minutes": 75,
-        "emergency_available": false,
+        "emergency_available": 0,
         "surcharge": 35
       }
     },
@@ -81,9 +130,12 @@
         "city": "West Loop",
         "state": "IL",
         "zip_code": "60607",
-        "region": { "name": "West Loop & Near West", "type": "option" },
+        "region": {
+          "name": "West Loop & Near West",
+          "type": "option"
+        },
         "response_time_minutes": 30,
-        "emergency_available": true,
+        "emergency_available": 1,
         "surcharge": 0,
         "notes": "<p>Priority commercial coverage, loading-dock access after 6pm.</p>"
       }
@@ -94,9 +146,12 @@
         "city": "Ukrainian Village",
         "state": "IL",
         "zip_code": "60622",
-        "region": { "name": "West Loop & Near West", "type": "option" },
+        "region": {
+          "name": "West Loop & Near West",
+          "type": "option"
+        },
         "response_time_minutes": 45,
-        "emergency_available": true,
+        "emergency_available": 1,
         "surcharge": 0
       }
     },
@@ -106,9 +161,12 @@
         "city": "Pilsen",
         "state": "IL",
         "zip_code": "60608",
-        "region": { "name": "West Loop & Near West", "type": "option" },
+        "region": {
+          "name": "West Loop & Near West",
+          "type": "option"
+        },
         "response_time_minutes": 50,
-        "emergency_available": true,
+        "emergency_available": 1,
         "surcharge": 20
       }
     },
@@ -118,9 +176,12 @@
         "city": "Oak Park",
         "state": "IL",
         "zip_code": "60302",
-        "region": { "name": "West Loop & Near West", "type": "option" },
+        "region": {
+          "name": "West Loop & Near West",
+          "type": "option"
+        },
         "response_time_minutes": 90,
-        "emergency_available": false,
+        "emergency_available": 0,
         "surcharge": 45,
         "notes": "<p>Outside city limits &mdash; standard bookings only.</p>"
       }
@@ -131,9 +192,12 @@
         "city": "Bridgeport",
         "state": "IL",
         "zip_code": "60616",
-        "region": { "name": "South & Southwest", "type": "option" },
+        "region": {
+          "name": "South & Southwest",
+          "type": "option"
+        },
         "response_time_minutes": 55,
-        "emergency_available": true,
+        "emergency_available": 1,
         "surcharge": 15
       }
     },
@@ -143,9 +207,12 @@
         "city": "Hyde Park",
         "state": "IL",
         "zip_code": "60615",
-        "region": { "name": "South & Southwest", "type": "option" },
+        "region": {
+          "name": "South & Southwest",
+          "type": "option"
+        },
         "response_time_minutes": 65,
-        "emergency_available": true,
+        "emergency_available": 1,
         "surcharge": 25,
         "notes": "<p>Campus buildings require a work order number.</p>"
       }
@@ -156,9 +223,12 @@
         "city": "Beverly",
         "state": "IL",
         "zip_code": "60643",
-        "region": { "name": "South & Southwest", "type": "option" },
+        "region": {
+          "name": "South & Southwest",
+          "type": "option"
+        },
         "response_time_minutes": 95,
-        "emergency_available": false,
+        "emergency_available": 0,
         "surcharge": 40
       }
     },
@@ -168,9 +238,12 @@
         "city": "Berwyn",
         "state": "IL",
         "zip_code": "60402",
-        "region": { "name": "South & Southwest", "type": "option" },
+        "region": {
+          "name": "South & Southwest",
+          "type": "option"
+        },
         "response_time_minutes": 110,
-        "emergency_available": false,
+        "emergency_available": 0,
         "surcharge": 55,
         "notes": "<p>Scheduled visits Tue/Thu only.</p>"
       }

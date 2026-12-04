@@ -33,9 +33,20 @@
     return currency + Math.round(value).toLocaleString();
   }
 
+  /**
+   * Finds a HubSpot form input by property name.
+   * Legacy (v2) forms name inputs after the property; forms built in the new
+   * editor (v4) namespace them by object type, e.g. "0-1/urgency_level".
+   * Match both so the module works with either.
+   */
+  function findField(root, name) {
+    return root.querySelector('[name="' + name + '"]') ||
+           root.querySelector('[name$="/' + name + '"]');
+  }
+
   /** Sets a HubSpot form input and notifies the forms script of the change. */
   function setField(root, name, value) {
-    var input = root.querySelector('[name="' + name + '"]');
+    var input = findField(root, name);
     if (!input) return false;
     if (input.value === String(value)) return true;
 
@@ -185,7 +196,7 @@
 
     if (formEl) {
       var observer = new MutationObserver(function () {
-        if (formEl.querySelector('[name="' + CRM_FIELDS.amount + '"]')) {
+        if (findField(formEl, CRM_FIELDS.amount)) {
           render();
           observer.disconnect();
         }

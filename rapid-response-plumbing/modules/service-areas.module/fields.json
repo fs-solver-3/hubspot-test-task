@@ -60,5 +60,13 @@
     "label": "Empty state message",
     "type": "text",
     "default": "No service areas published yet. Add rows to the HubDB table and publish it."
+  },
+  {
+    "id": "phone",
+    "name": "phone",
+    "label": "24/7 dispatch phone",
+    "help_text": "Theme fields.json supports style fields only, so the dispatch number is a module field.",
+    "type": "text",
+    "default": "(555) 010-9111"
   }
 ]

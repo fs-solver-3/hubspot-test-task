@@ -1,10 +1,8 @@
 {
-  "_comment": "Marketing Forms v3 payload for the dispatch form. The three fields the estimator fills are marked hidden:true — module.js writes them from the live estimate, so visitors never see or type them. Create with scripts/setup-portal.mjs, or rebuild by hand in Marketing > Forms; either way the field names must stay exactly as below.",
-
+  "_comment": "Field-by-field spec for the dispatch form. Build it by hand in Marketing > Forms (see doc/HUBSPOT-RUNBOOK.md section 3) — the Forms v3 create endpoint rejected this payload on a trial portal, demanding progressively more server-generated fields, so it is kept as the source of truth for field names rather than as a working API body. The three fields marked hidden:true are written by module.js from the live estimate; their names must match exactly or the workflow branch and deal amount silently break.",
   "formType": "hubspot",
   "name": "Service estimator - dispatch request",
   "archived": false,
-
   "configuration": {
     "language": "en",
     "cloneable": true,
@@ -21,7 +19,6 @@
     "prePopulateKnownValues": true,
     "allowLinkToResetKnownValues": false
   },
-
   "displayOptions": {
     "renderRawHtml": true,
     "theme": "default_style",
@@ -42,9 +39,9 @@
     },
     "cssClass": "rrp-dispatch-form"
   },
-
-  "legalConsentOptions": { "type": "none" },
-
+  "legalConsentOptions": {
+    "type": "none"
+  },
   "fieldGroups": [
     {
       "groupType": "default_group",
@@ -57,7 +54,8 @@
           "required": true,
           "hidden": false,
           "fieldType": "single_line_text",
-          "placeholder": "Dana"
+          "placeholder": "Dana",
+          "validation": {}
         },
         {
           "objectTypeId": "0-1",
@@ -66,7 +64,8 @@
           "required": true,
           "hidden": false,
           "fieldType": "single_line_text",
-          "placeholder": "Okafor"
+          "placeholder": "Okafor",
+          "validation": {}
         }
       ]
     },
@@ -81,7 +80,11 @@
           "required": true,
           "hidden": false,
           "fieldType": "email",
-          "placeholder": "you@example.com"
+          "placeholder": "you@example.com",
+          "validation": {
+            "blockedEmailAddresses": [],
+            "useDefaultBlockList": false
+          }
         }
       ]
     },
@@ -96,7 +99,11 @@
           "required": true,
           "hidden": false,
           "fieldType": "phone",
-          "helpText": "Emergency crews call before they roll."
+          "helpText": "Emergency crews call before they roll.",
+          "validation": {
+            "minAllowedDigits": 0,
+            "maxAllowedDigits": 20
+          }
         }
       ]
     },
@@ -111,7 +118,8 @@
           "required": true,
           "hidden": false,
           "fieldType": "single_line_text",
-          "placeholder": "60607"
+          "placeholder": "60607",
+          "validation": {}
         }
       ]
     },
@@ -126,7 +134,8 @@
           "required": false,
           "hidden": false,
           "fieldType": "multi_line_text",
-          "placeholder": "Water under the kitchen sink since this morning..."
+          "placeholder": "Water under the kitchen sink since this morning...",
+          "validation": {}
         }
       ]
     },
@@ -141,7 +150,8 @@
           "required": true,
           "hidden": true,
           "fieldType": "single_line_text",
-          "helpText": "Filled by the estimator module."
+          "helpText": "Filled by the estimator module.",
+          "validation": {}
         }
       ]
     },
@@ -156,7 +166,8 @@
           "required": true,
           "hidden": true,
           "fieldType": "single_line_text",
-          "helpText": "Filled by the estimator module. Drives the routing workflow."
+          "helpText": "Filled by the estimator module. Drives the routing workflow.",
+          "validation": {}
         }
       ]
     },
@@ -171,7 +182,11 @@
           "required": false,
           "hidden": true,
           "fieldType": "number",
-          "helpText": "Filled by the estimator module. Becomes the Deal amount."
+          "helpText": "Filled by the estimator module. Becomes the Deal amount.",
+          "validation": {
+            "minAllowedDigits": 0,
+            "maxAllowedDigits": 20
+          }
         }
       ]
     }

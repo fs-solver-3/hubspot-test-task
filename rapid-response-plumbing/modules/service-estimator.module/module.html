@@ -14,15 +14,15 @@
 
 {% set uid = name %}
 {% set currency = module.pricing.currency_symbol|default("$", true) %}
-{% set trip_fee = module.pricing.trip_fee|default(0, true) %}
+{% set trip_fee = module.pricing.trip_fee|float|default(0, true) %}
 {% if module.pricing.show_range %}
-  {% set spread = module.pricing.range_spread|default(0, true) %}
+  {% set spread = module.pricing.range_spread|float|default(0, true) %}
 {% else %}
   {% set spread = 0 %}
 {% endif %}
-{% set std_multiplier = module.urgency.standard_multiplier|default(1, true) %}
-{% set emg_multiplier = module.urgency.emergency_multiplier|default(1, true) %}
-{% set emg_callout = module.urgency.emergency_callout_fee|default(0, true) %}
+{% set std_multiplier = module.urgency.standard_multiplier|float|default(1, true) %}
+{% set emg_multiplier = module.urgency.emergency_multiplier|float|default(1, true) %}
+{% set emg_callout = module.urgency.emergency_callout_fee|float|default(0, true) %}
 
 {# Reusable icon set. A macro keeps the markup out of the service loop. #}
 {% macro service_icon(key) %}
@@ -73,11 +73,11 @@
           {% for service in module.services %}
             {# Per-row base cost: hourly rows multiply out to a comparable figure. #}
             {% if service.rate_type == "hourly" %}
-              {% set hours = service.typical_hours|default(1, true) %}
-              {% set base = service.base_price * hours %}
+              {% set hours = service.typical_hours|float|default(1, true) %}
+              {% set base = service.base_price|float * hours %}
             {% else %}
               {% set hours = 0 %}
-              {% set base = service.base_price %}
+              {% set base = service.base_price|float %}
             {% endif %}
             {% set std_total = (base + trip_fee) * std_multiplier %}
 
@@ -91,13 +91,13 @@
                 value="{{ service.crm_value|escape_attr }}"
                 data-rrp-service
                 data-base="{{ base }}"
-                data-label="{{ service.name|escape_attr }}"
+                data-label="{{ service.service_name|escape_attr }}"
                 {% if loop.first %}checked{% endif %}
               >
               <span class="rrp-est__card-body">
                 <span class="rrp-est__card-top">
                   {{ service_icon(service.icon) }}
-                  <span class="rrp-est__card-name">{{ service.name }}</span>
+                  <span class="rrp-est__card-name">{{ service.service_name }}</span>
                   {% if service.popular %}
                     <span class="rrp-est__tag">Most requested</span>
                   {% endif %}
@@ -109,7 +109,7 @@
 
                 <span class="rrp-est__card-price">
                   {% if service.rate_type == "hourly" %}
-                    {{ currency }}{{ service.base_price|round|int }}/hr
+                    {{ currency }}{{ service.base_price|float|round|int }}/hr
                     <span class="rrp-est__card-price-note">
                       &times; {{ hours }} hr{% if hours != 1 %}s{% endif %} typical
                       &middot; from {{ currency }}{{ std_total|round|int }}
@@ -193,19 +193,19 @@
 
           <div class="rrp-est__addons">
             {% for addon in module.addons %}
-              {% if addon.label %}
+              {% if addon.addon_label %}
                 <label class="rrp-est__addon" for="add-{{ uid }}-{{ loop.index }}">
                   <input
                     type="checkbox"
                     id="add-{{ uid }}-{{ loop.index }}"
                     data-rrp-addon
-                    data-price="{{ addon.price|default(0, true) }}"
-                    data-label="{{ addon.label|escape_attr }}"
+                    data-price="{{ addon.price|float|default(0, true) }}"
+                    data-label="{{ addon.addon_label|escape_attr }}"
                     {% if addon.preselected %}checked{% endif %}
                   >
-                  <span class="rrp-est__addon-label">{{ addon.label }}</span>
+                  <span class="rrp-est__addon-label">{{ addon.addon_label }}</span>
                   <span class="rrp-est__addon-price">
-                    +{{ currency }}{{ addon.price|default(0, true)|round|int }}
+                    +{{ currency }}{{ addon.price|float|default(0, true)|round|int }}
                   </span>
                 </label>
               {% endif %}
@@ -218,14 +218,14 @@
     {# ---------------- Live summary ---------------- #}
     {% set first = module.services[0] %}
     {% if first.rate_type == "hourly" %}
-      {% set first_base = first.base_price * (first.typical_hours|default(1, true)) %}
+      {% set first_base = first.base_price|float * (first.typical_hours|float|default(1, true)) %}
     {% else %}
-      {% set first_base = first.base_price %}
+      {% set first_base = first.base_price|float %}
     {% endif %}
     {% set first_addons = 0 %}
     {% for addon in module.addons %}
       {% if addon.preselected %}
-        {% set first_addons = first_addons + (addon.price|default(0, true)) %}
+        {% set first_addons = first_addons + (addon.price|float|default(0, true)) %}
       {% endif %}
     {% endfor %}
     {% set initial = (first_base + first_addons + trip_fee) * std_multiplier %}
@@ -245,14 +245,14 @@
 
       <ul class="rrp-est__lines" data-rrp-lines>
         <li class="rrp-est__line">
-          <span>{{ first.name }}</span>
+          <span>{{ first.service_name }}</span>
           <span>{{ currency }}{{ first_base|round|int }}</span>
         </li>
         {% for addon in module.addons %}
           {% if addon.preselected %}
             <li class="rrp-est__line">
-              <span>{{ addon.label }}</span>
-              <span>+{{ currency }}{{ addon.price|default(0, true)|round|int }}</span>
+              <span>{{ addon.addon_label }}</span>
+              <span>+{{ currency }}{{ addon.price|float|default(0, true)|round|int }}</span>
             </li>
           {% endif %}
         {% endfor %}
@@ -297,23 +297,23 @@
         <tbody>
           {% for service in module.services %}
             {% if service.rate_type == "hourly" %}
-              {% set hours = service.typical_hours|default(1, true) %}
-              {% set base = service.base_price * hours %}
+              {% set hours = service.typical_hours|float|default(1, true) %}
+              {% set base = service.base_price|float * hours %}
             {% else %}
               {% set hours = 0 %}
-              {% set base = service.base_price %}
+              {% set base = service.base_price|float %}
             {% endif %}
             {% set std_total = (base + trip_fee) * std_multiplier %}
             {% set emg_total = (base + trip_fee) * emg_multiplier + emg_callout %}
 
             <tr>
               <th scope="row">
-                {{ service.name }}
+                {{ service.service_name }}
                 {% if service.popular %}<span class="rrp-est__tag">Most requested</span>{% endif %}
               </th>
               <td>
                 {% if service.rate_type == "hourly" %}
-                  {{ currency }}{{ service.base_price|round|int }}/hr &times; {{ hours }} hr{% if hours != 1 %}s{% endif %}
+                  {{ currency }}{{ service.base_price|float|round|int }}/hr &times; {{ hours }} hr{% if hours != 1 %}s{% endif %}
                 {% else %}
                   Flat
                 {% endif %}

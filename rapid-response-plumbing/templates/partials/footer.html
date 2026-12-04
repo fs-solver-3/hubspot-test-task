@@ -2,10 +2,14 @@
   <div class="rrp-shell rrp-footer__inner">
     <div>
       <p class="rrp-footer__brand">{{ site_settings.company_name|default("Rapid Response Plumbing", true) }}</p>
-      <p class="rrp-footer__note">{{ theme.dispatch.hours }}</p>
+      <p class="rrp-footer__note">
+        {% text "dispatch_hours" label="Hours note", value="Emergency crews dispatched 24/7 · Standard booking Mon–Sat 7am–7pm", no_wrapper=True %}
+      </p>
     </div>
     <div class="rrp-footer__contact">
-      <a class="rrp-footer__phone" href="tel:{{ theme.dispatch.phone|regex_replace('[^0-9+]', '') }}">{{ theme.dispatch.phone }}</a>
+      {% text "dispatch_phone" label="24/7 dispatch phone", value="(555) 010-9111", export_to_template_context=True %}
+      {% set dispatch_phone = widget_data.dispatch_phone.value %}
+      <a class="rrp-footer__phone" href="tel:{{ dispatch_phone|regex_replace('[^0-9+]', '') }}">{{ dispatch_phone }}</a>
       <p class="rrp-footer__note">Licensed &amp; insured · Lic #PL-44821</p>
     </div>
   </div>

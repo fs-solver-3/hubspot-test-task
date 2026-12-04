@@ -19,15 +19,52 @@
     "label": "Navigation links",
     "help_text": "A repeater is used instead of a HubSpot menu field so the theme works in a brand-new sandbox with no menus defined.",
     "type": "group",
-    "occurrence": { "min": 0, "max": 6, "default": 3 },
+    "occurrence": {
+      "min": 0,
+      "max": 6,
+      "default": 3
+    },
     "children": [
-      { "id": "links.label", "name": "label", "label": "Label", "type": "text", "default": "Link" },
-      { "id": "links.url", "name": "url", "label": "URL", "type": "url", "default": { "type": "EXTERNAL", "href": "#" } }
+      {
+        "id": "links.link_text",
+        "name": "link_text",
+        "label": "Label",
+        "type": "text",
+        "default": "Link"
+      },
+      {
+        "id": "links.url",
+        "name": "url",
+        "label": "URL",
+        "type": "url",
+        "default": {
+          "type": "EXTERNAL",
+          "href": "#"
+        }
+      }
     ],
     "default": [
-      { "label": "Estimator", "url": { "type": "EXTERNAL", "href": "#estimator" } },
-      { "label": "Service areas", "url": { "type": "EXTERNAL", "href": "#service-areas" } },
-      { "label": "Emergency", "url": { "type": "EXTERNAL", "href": "#estimator" } }
+      {
+        "url": {
+          "type": "EXTERNAL",
+          "href": "#estimator"
+        },
+        "link_text": "Estimator"
+      },
+      {
+        "url": {
+          "type": "EXTERNAL",
+          "href": "#service-areas"
+        },
+        "link_text": "Service areas"
+      },
+      {
+        "url": {
+          "type": "EXTERNAL",
+          "href": "#estimator"
+        },
+        "link_text": "Emergency"
+      }
     ]
   },
   {
@@ -37,5 +74,13 @@
     "type": "boolean",
     "display": "toggle",
     "default": true
+  },
+  {
+    "id": "phone",
+    "name": "phone",
+    "label": "24/7 dispatch phone",
+    "help_text": "Theme fields.json supports style fields only, so the dispatch number is a module field.",
+    "type": "text",
+    "default": "(555) 010-9111"
   }
 ]

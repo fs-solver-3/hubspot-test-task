@@ -46,14 +46,18 @@
 
   {% else %}
     {# ---- Summary stats, derived in HubL from the fetched rows ---- #}
-    {% set emergency_count = 0 %}
-    {% set total_response = 0 %}
+    {# HubL scopes {% set %} to the loop body, so accumulate with do/append
+       and reduce afterwards rather than reassigning a counter in the loop. #}
+    {% set emergency_hits = [] %}
+    {% set response_times = [] %}
     {% for row in rows %}
       {% if row.emergency_available %}
-        {% set emergency_count = emergency_count + 1 %}
+        {% do emergency_hits.append(1) %}
       {% endif %}
-      {% set total_response = total_response + (row.response_time_minutes|default(0, true)) %}
+      {% do response_times.append(row.response_time_minutes|float|default(0, true)) %}
     {% endfor %}
+    {% set emergency_count = emergency_hits|length %}
+    {% set total_response = response_times|sum %}
 
     <ul class="rrp-areas__stats">
       <li class="rrp-areas__stat">
@@ -107,7 +111,7 @@
           {% set region_label = "Other areas" %}
         {% endif %}
         {% if region_label not in regions %}
-          {% set regions = regions + [region_label] %}
+          {% do regions.append(region_label) %}
         {% endif %}
       {% endfor %}
     {% else %}
@@ -188,7 +192,7 @@
 
     <p class="rrp-areas__empty" data-rrp-areas-empty hidden>
       That ZIP is outside our current coverage. Call
-      <a href="tel:{{ theme.dispatch.phone|regex_replace('[^0-9+]', '') }}">{{ theme.dispatch.phone }}</a>
+      <a href="tel:{{ module.phone|regex_replace('[^0-9+]', '') }}">{{ module.phone }}</a>
       &mdash; we sometimes have a crew nearby.
     </p>
   {% endif %}

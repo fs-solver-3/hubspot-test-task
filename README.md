@@ -13,11 +13,11 @@ and routes Emergency separately from Standard.
 | **Code** | this repository |
 | **Loom (90s)** | _(fill in after recording)_ |
 
-> The three deliverables that need a HubSpot sandbox — the live URL, the
-> workflow built in Automation, and the Loom — are the steps that can't be done
-> from a repo. Everything they depend on is here and scripted:
-> [doc/SETUP.md](doc/SETUP.md) takes a clean sandbox to a published page, and
-> [doc/WORKFLOW.md](doc/WORKFLOW.md) is the build sheet for the workflow.
+> The three deliverables that need a live portal — the page URL, the workflow
+> built in Automation, and the Loom — are the steps that can't be done from a
+> repo. Everything they depend on is here: the theme, the custom modules, the
+> CRM property definitions, the HubDB schema with seed rows, and the setup
+> script that creates the properties.
 
 ## What's here
 
@@ -39,8 +39,6 @@ crm/properties.json               the 3 custom properties (contact + deal)
 crm/dispatch-form.json            Forms v3 payload for the dispatch form
 hubdb/service_areas.hubdb.json    table schema + 12 seed rows
 scripts/setup-portal.mjs          creates properties + form, idempotently
-doc/SETUP.md                      sandbox -> live page
-doc/WORKFLOW.md                   Emergency vs Standard build sheet
 doc/TASK.md                       the original brief
 ```
 
@@ -118,5 +116,6 @@ npm run hubdb:create                                     # then publish the tabl
 npm run upload                                           # theme -> Design Manager
 ```
 
-Full walkthrough, including the gotchas hit along the way, in
-[doc/SETUP.md](doc/SETUP.md).
+`setup:crm` creates the six custom properties (three on Contact, three on
+Deal) idempotently. The dispatch form and the routing workflow are built in the
+HubSpot UI — neither has a create API that works reliably on a trial portal.
