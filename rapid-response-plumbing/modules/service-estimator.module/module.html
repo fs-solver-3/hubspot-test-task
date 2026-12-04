@@ -222,12 +222,17 @@
     {% else %}
       {% set first_base = first.base_price|float %}
     {% endif %}
-    {% set first_addons = 0 %}
+    {# A {% set %} inside a for loop does not survive the loop in HubL, so
+       collect into a list (mutated via do/append) and sum it afterwards.
+       |sum returns a decimal type that mis-scales when mixed with floats in
+       arithmetic (it rendered the estimate 10x too high), so coerce with |float. #}
+    {% set preselected_prices = [] %}
     {% for addon in module.addons %}
       {% if addon.preselected %}
-        {% set first_addons = first_addons + (addon.price|float|default(0, true)) %}
+        {% do preselected_prices.append(addon.price|float|default(0, true)) %}
       {% endif %}
     {% endfor %}
+    {% set first_addons = preselected_prices|sum|float %}
     {% set initial = (first_base + first_addons + trip_fee) * std_multiplier %}
     {% set initial_lo = initial * (1 - spread / 100) %}
     {% set initial_hi = initial * (1 + spread / 100) %}

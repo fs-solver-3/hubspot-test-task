@@ -24,6 +24,32 @@
     amount: 'estimated_quote_amount'
   };
 
+  /**
+   * Forms built in HubSpot's new editor render as controlled components that
+   * submit their own internal state, so writing to the DOM input is ignored
+   * at submit time. HubSpotFormsV4.setFieldValue() writes into that state and
+   * is the only supported way in. Legacy (v2) forms have no such API and are
+   * handled by the DOM path in setField().
+   */
+  var v4Forms = [];
+  var renderers = [];
+
+  function rerenderAll() {
+    for (var i = 0; i < renderers.length; i++) renderers[i]();
+  }
+
+  function captureV4Form(event) {
+    var api = window.HubSpotFormsV4;
+    var form = api && api.getFormFromEvent ? api.getFormFromEvent(event) : null;
+
+    if (form && v4Forms.indexOf(form) === -1) v4Forms.push(form);
+    rerenderAll();
+  }
+
+  window.addEventListener('hs-form-event:on-ready', captureV4Form);
+  // Multi-step forms re-mount fields on navigation, discarding set values.
+  window.addEventListener('hs-form-event:on-interaction:navigate', rerenderAll);
+
   function num(value, fallback) {
     var parsed = parseFloat(value);
     return isFinite(parsed) ? parsed : (fallback || 0);
@@ -44,16 +70,66 @@
            root.querySelector('[name$="/' + name + '"]');
   }
 
-  /** Sets a HubSpot form input and notifies the forms script of the change. */
-  function setField(root, name, value) {
-    var input = findField(root, name);
-    if (!input) return false;
-    if (input.value === String(value)) return true;
+  /**
+   * Writes a value through the native setter rather than assigning .value.
+   * Forms from the new editor are React-controlled: React tracks its own
+   * state and submits that, so a plain `input.value = x` updates the DOM but
+   * is ignored at submit time. Going through the prototype setter makes
+   * React's change tracker observe the write, so the dispatched input event
+   * updates component state too. Harmless on legacy forms.
+   */
+  function writeValue(input, value) {
+    var proto = input instanceof window.HTMLTextAreaElement
+      ? window.HTMLTextAreaElement.prototype
+      : window.HTMLInputElement.prototype;
+    var descriptor = Object.getOwnPropertyDescriptor(proto, 'value');
 
-    input.value = value;
-    input.dispatchEvent(new Event('input', { bubbles: true }));
-    input.dispatchEvent(new Event('change', { bubbles: true }));
-    return true;
+    if (descriptor && descriptor.set) {
+      descriptor.set.call(input, value);
+    } else {
+      input.value = value;
+    }
+  }
+
+  /**
+   * v4 field ids are namespaced by object type ("0-1/" = contact), and
+   * setFieldValue() only accepts the namespaced id: called with the bare
+   * property name it throws, the value never reaches the form's state, and
+   * the submission arrives with the hidden fields empty.
+   */
+  var CONTACT_PREFIX = '0-1/';
+
+  function setV4Field(form, name, value) {
+    var ids = name.indexOf('/') === -1 ? [CONTACT_PREFIX + name, name] : [name];
+    for (var i = 0; i < ids.length; i++) {
+      try {
+        form.setFieldValue(ids[i], value);
+        return true;
+      } catch (err) {
+        // Not a field id on this form; try the next spelling.
+      }
+    }
+    return false;
+  }
+
+  /** Sets a HubSpot form field by property name, v4 state first then DOM. */
+  function setField(root, name, value) {
+    var written = false;
+    var i;
+
+    for (i = 0; i < v4Forms.length; i++) {
+      if (setV4Field(v4Forms[i], name, String(value))) written = true;
+    }
+
+    var input = findField(root, name);
+    if (input) {
+      writeValue(input, String(value));
+      input.dispatchEvent(new Event('input', { bubbles: true }));
+      input.dispatchEvent(new Event('change', { bubbles: true }));
+      written = true;
+    }
+
+    return written;
   }
 
   function initEstimator(root) {
@@ -207,6 +283,7 @@
     // Last line of defence: make sure what gets posted matches what is shown.
     root.addEventListener('submit', render, true);
 
+    renderers.push(render);
     render();
   }
 

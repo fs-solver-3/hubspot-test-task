@@ -12,7 +12,7 @@
     "name": "subheading",
     "label": "Section intro",
     "type": "richtext",
-    "default": "<p>Three steps. No call-out fee, no surprises on the invoice.</p>"
+    "default": "<p>Three steps. No call-out fee on standard bookings, no surprises on the invoice.</p>"
   },
   {
     "id": "services",

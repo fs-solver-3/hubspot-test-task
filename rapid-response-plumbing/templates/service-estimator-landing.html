@@ -40,7 +40,7 @@
       {# Trust strip: the inline module exports its value to the template
          context so HubL can loop over it instead of hard-coding the list. #}
       {% text "hero_badges" label="Trust badges (pipe separated)",
-         value="Flat-rate pricing|Same-day slots|Licensed & insured|No call-out fee",
+         value="Flat-rate pricing|Same-day slots|Licensed & insured|No call-out fee on standard bookings",
          export_to_template_context=True %}
       {% set badges = widget_data.hero_badges.value|split("|") %}
       {% if badges %}
